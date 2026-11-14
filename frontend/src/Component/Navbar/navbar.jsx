@@ -3,13 +3,24 @@ import styles from "./navbar.module.css";
 import { useRouter } from "next/router";
 import { useDispatch, useSelector } from "react-redux";
 import { reset } from "../../config/redux/reducer/authReducer";
+import { bffClient } from "../../config";
 
 export default function NavbarComponent() {
   const router = useRouter();
-
   const authState = useSelector((state) => state.auth);
+  const dispatch = useDispatch();
 
-  const dispath = useDispatch();
+  const handleLogout = async () => {
+    try {
+      await bffClient.post("/auth/logout");
+    } catch (error) {
+      console.error("Logout error:", error.response?.data || error.message);
+    } finally {
+      dispatch(reset());
+      router.replace("/login");
+    }
+  };
+
   return (
     <div className={styles.container}>
       <div className={styles.navBar}>
@@ -21,11 +32,11 @@ export default function NavbarComponent() {
         >
           Pro Connect
         </h1>
+
         <div className={styles.navBarOptionContainer}>
           {authState.profileFetched && (
             <div>
               <div style={{ display: "flex", gap: "1.2rem" }}>
-                {/* <p>Hey, {authState.user?.userid?.name}</p> */}
                 <p
                   onClick={() => {
                     router.push("/profile");
@@ -34,12 +45,9 @@ export default function NavbarComponent() {
                 >
                   Profile
                 </p>
+
                 <p
-                  onClick={() => {
-                    localStorage.removeItem("token");
-                    router.push("/login");
-                    dispath(reset());
-                  }}
+                  onClick={handleLogout}
                   style={{ fontWeight: "bold", cursor: "pointer" }}
                 >
                   Logout

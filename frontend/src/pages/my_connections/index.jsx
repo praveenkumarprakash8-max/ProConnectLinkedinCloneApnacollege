@@ -1,125 +1,280 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import UserLayout from "../../layout/UserLayout";
 import DashboardLayout from "../../layout/DashboardLayout";
 import { useDispatch, useSelector } from "react-redux";
-import { getMyConnectionRequest } from "../../config/redux/action/authAction";
+import {
+  getConnectionRequests,
+  getMyConnectionRequest,
+  acceptConnection,
+  removeConnection,
+} from "../../config/redux/action/authAction";
 import styles from "./index.module.css";
 import { BASE_URL } from "../../config";
 import { useRouter } from "next/router";
-import { acceptConnection } from "../../config/redux/action/authAction";
+
 export default function MyConnections() {
   const dispatch = useDispatch();
   const authState = useSelector((state) => state.auth);
   const router = useRouter();
 
-  useEffect(() => {
-    dispatch(getMyConnectionRequest({ token: localStorage.getItem("token") }));
-  }, []);
+  const [removingConnectionId, setRemovingConnectionId] = useState(null);
 
   useEffect(() => {
-    if (authState.connectionRequest.length != 0) {
-      console.log(authState.connectionRequest);
+    dispatch(getConnectionRequests());
+    dispatch(getMyConnectionRequest());
+  }, [dispatch]);
+
+  const currentUserId = String(authState?.user?.userid?._id || "");
+
+  // Incoming pending requests
+  const pendingRequests = (authState?.connection || []).filter(
+    (connection) =>
+      connection.status_accepted === null &&
+      String(connection.connectionId?._id || connection.connectionId) ===
+        currentUserId,
+  );
+
+  // Existing connections
+  const myNetworks = authState?.connectionRequest || [];
+
+  const handleConnectionAction = async (e, connectionId, action) => {
+    e.stopPropagation();
+
+    try {
+      await dispatch(
+        acceptConnection({
+          connectionId,
+          action,
+        }),
+      ).unwrap();
+
+      await Promise.all([
+        dispatch(getConnectionRequests()),
+        dispatch(getMyConnectionRequest()),
+      ]);
+    } catch (error) {
+      console.error("Connection action failed:", error);
     }
-  }, [authState.connectionRequest]);
+  };
+
+  // Remove connection
+  const handleRemoveConnection = async (e, connectedUserId) => {
+    e.stopPropagation();
+
+    const confirmed = window.confirm(
+      "Are you sure you want to remove this connection?",
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setRemovingConnectionId(connectedUserId);
+
+      await dispatch(removeConnection(connectedUserId)).unwrap();
+    } catch (error) {
+      console.error("Remove connection failed:", error);
+      window.alert(
+        error?.message || "Unable to remove connection. Please try again.",
+      );
+    } finally {
+      setRemovingConnectionId(null);
+    }
+  };
+
+  const getProfileImage = (user) => {
+    return user?.profilePicture
+      ? `${BASE_URL}/${user.profilePicture}`
+      : "/default.jpg";
+  };
 
   return (
     <UserLayout>
       <DashboardLayout>
-        <div
-          style={{ display: "flex", flexDirection: "column", gap: "1.7rem" }}
-        >
-          <h3>My connections</h3>
+        <div className={styles.connectionsPage}>
+          {/* Page Heading */}
+          <div className={styles.pageHeading}>
+            <div>
+              <span className={styles.pageEyebrow}>YOUR NETWORK</span>
 
-          {authState.connectionRequest.length === 0 && (
-            <h1>No Connection Request Pending</h1>
-          )}
+              <div className={styles.titleWithBadge}>
+                <h1>My Connections</h1>
 
-          {/* 1. Pending Requests (status_accepted === null) with Accept Button */}
-          {authState.connectionRequest.length != 0 &&
-            authState.connectionRequest
-              .filter((connection) => connection.status_accepted === null)
-              .map((user, index) => {
-                return (
-                  <div
-                    onClick={() => {
-                      router.push(`/view_profile/${user.userId.username}`);
-                    }}
-                    className={styles.userCard}
-                    key={index}
+                {pendingRequests.length > 0 && (
+                  <span
+                    className={styles.requestBadge}
+                    aria-label={`${pendingRequests.length} pending connection requests`}
                   >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "1.2rem",
-                        justifyContent: "space-between",
+                    {pendingRequests.length}
+                  </span>
+                )}
+              </div>
+
+              <p>Manage your requests and grow your professional network.</p>
+            </div>
+
+            <div className={styles.networkCount}>
+              <span>{myNetworks.length}</span>
+              <p>Connections</p>
+            </div>
+          </div>
+
+          {/* Connection Requests */}
+          <section className={styles.section}>
+            <div className={styles.sectionHeading}>
+              <div>
+                <h2>Connection Requests</h2>
+                <p>People who want to connect with you</p>
+              </div>
+            </div>
+
+            {pendingRequests.length === 0 ? (
+              <div className={styles.emptyState}>
+                <div className={styles.emptyIcon}>✉</div>
+                <h3>No pending requests</h3>
+                <p>
+                  You are all caught up! New connection requests will appear
+                  here.
+                </p>
+              </div>
+            ) : (
+              <div className={styles.connectionGrid}>
+                {pendingRequests.map((request) => {
+                  const sender = request.userId;
+
+                  if (!sender || !sender._id) return null;
+
+                  return (
+                    <article
+                      className={styles.userCard}
+                      key={request._id}
+                      onClick={() => {
+                        if (sender.username) {
+                          router.push(`/view_profile/${sender.username}`);
+                        }
                       }}
                     >
-                      <div className={styles.profilePicture}>
-                        <img
-                          src={`${BASE_URL}/${user.userId.profilePicture}`}
-                          alt=""
-                        />
-                      </div>
-                      <div className={styles.userInfo}>
-                        <h1>{user.userId.name}</h1>
-                        <p>{user.userId.username}</p>
-                      </div>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          dispatch(
-                            acceptConnection({
-                              connectionId: user._id,
-                              token: localStorage.getItem("token"),
-                              action: "accepted",
-                            }),
-                          );
-                        }}
-                        className={styles.connectedButton}
-                      >
-                        Accept
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+                      <div className={styles.cardProfile}>
+                        <div className={styles.profilePicture}>
+                          <Image
+                            src={getProfileImage(sender)}
+                            alt={`${sender.name || "User"} profile picture`}
+                            width={64}
+                            height={64}
+                            unoptimized
+                          />
+                        </div>
 
-          <h3>My Networks</h3>
-          {authState.connectionRequest.length != 0 &&
-            authState.connectionRequest
-              .filter((connection) => connection.status_accepted !== null)
-              .map((user, index) => {
-                return (
-                  <div
-                    onClick={() => {
-                      router.push(`/view_profile/${user.userId.username}`);
-                    }}
-                    className={styles.userCard}
-                    key={index}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "1.2rem",
-                        justifyContent: "space-between",
+                        <div className={styles.userInfo}>
+                          <h3>{sender.name || "User"}</h3>
+                          <p>@{sender.username || "username"}</p>
+                        </div>
+                      </div>
+
+                      <div className={styles.cardActions}>
+                        <button
+                          type="button"
+                          onClick={(e) =>
+                            handleConnectionAction(e, request._id, "accepted")
+                          }
+                          className={styles.acceptButton}
+                        >
+                          Accept
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={(e) =>
+                            handleConnectionAction(e, request._id, "rejected")
+                          }
+                          className={styles.rejectButton}
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* My Networks */}
+          <section className={styles.section}>
+            <div className={styles.sectionHeading}>
+              <div>
+                <h2>My Networks</h2>
+                <p>People you are connected with</p>
+              </div>
+
+              <span className={styles.countBadge}>{myNetworks.length}</span>
+            </div>
+
+            {myNetworks.length === 0 ? (
+              <div className={styles.emptyState}>
+                <div className={styles.emptyIcon}>♧</div>
+                <h3>Your network is waiting</h3>
+                <p>
+                  Start connecting with people to build your professional
+                  network.
+                </p>
+              </div>
+            ) : (
+              <div className={styles.connectionGrid}>
+                {myNetworks.map((user) => {
+                  if (!user?._id) return null;
+
+                  const isRemoving = removingConnectionId === String(user._id);
+
+                  return (
+                    <article
+                      className={styles.userCard}
+                      key={user._id}
+                      onClick={() => {
+                        if (user.username) {
+                          router.push(`/view_profile/${user.username}`);
+                        }
                       }}
                     >
-                      <div className={styles.profilePicture}>
-                        <img
-                          src={`${BASE_URL}/${user.userId.profilePicture}`}
-                          alt=""
-                        />
+                      <div className={styles.cardProfile}>
+                        <div className={styles.profilePicture}>
+                          <Image
+                            src={getProfileImage(user)}
+                            alt={`${user.name || "User"} profile picture`}
+                            width={64}
+                            height={64}
+                            unoptimized
+                          />
+                        </div>
+
+                        <div className={styles.userInfo}>
+                          <h3>{user.name || "User"}</h3>
+                          <p>@{user.username || "username"}</p>
+                        </div>
                       </div>
-                      <div className={styles.userInfo}>
-                        <h1>{user.userId.name}</h1>
-                        <p>{user.userId.username}</p>
+
+                      <div className={styles.networkCardActions}>
+                        <span className={styles.connectedBadge}>
+                          ✓ Connected
+                        </span>
+
+                        <button
+                          type="button"
+                          className={styles.removeButton}
+                          disabled={isRemoving}
+                          onClick={(e) =>
+                            handleRemoveConnection(e, String(user._id))
+                          }
+                        >
+                          {isRemoving ? "Removing..." : "Remove"}
+                        </button>
                       </div>
-                    </div>
-                  </div>
-                );
-              })}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
         </div>
       </DashboardLayout>
     </UserLayout>

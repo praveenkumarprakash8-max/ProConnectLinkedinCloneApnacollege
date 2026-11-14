@@ -1,28 +1,41 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { clientServer } from "../../../index.jsx";
+
+import { bffClient } from "../../../index.jsx";
 
 export const loginUser = createAsyncThunk(
   "user/login",
   async (user, thunkAPI) => {
     try {
-      const response = await clientServer.post("/login", {
+      const response = await bffClient.post("/auth/login", {
         email: user.email,
         password: user.password,
       });
 
-      if (response.data && response.data.token) {
-        localStorage.setItem("token", response.data.token);
-        return thunkAPI.fulfillWithValue(response.data.token);
-      } else {
-        localStorage.removeItem("token");
-        return thunkAPI.rejectWithValue({
-          message: "token not provided",
-        });
-      }
+      return thunkAPI.fulfillWithValue(response.data);
     } catch (error) {
-      localStorage.removeItem("token");
       return thunkAPI.rejectWithValue(
-        error.response ? error.response.data : error.message,
+        error.response?.data || {
+          message: error.message || "Login failed.",
+        },
+      );
+    }
+  },
+);
+
+export const googleLoginUser = createAsyncThunk(
+  "user/googleLogin",
+  async (credential, thunkAPI) => {
+    try {
+      const response = await bffClient.post("/auth/google", {
+        credential,
+      });
+
+      return thunkAPI.fulfillWithValue(response.data);
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data || {
+          message: error.message || "Google login failed.",
+        },
       );
     }
   },
@@ -32,16 +45,38 @@ export const registerUser = createAsyncThunk(
   "user/register",
   async (user, thunkAPI) => {
     try {
-      const response = await clientServer.post("/register", {
+      const response = await bffClient.post("/auth/register", {
         name: user.name,
         username: user.username,
         email: user.email,
         password: user.password,
       });
+
       return thunkAPI.fulfillWithValue(response.data);
     } catch (error) {
       return thunkAPI.rejectWithValue(
-        error.response ? error.response.data : error.message,
+        error.response?.data || {
+          message: error.message || "Registration failed.",
+        },
+      );
+    }
+  },
+);
+
+export const resendVerificationEmail = createAsyncThunk(
+  "user/resendVerificationEmail",
+  async (email, thunkAPI) => {
+    try {
+      const response = await bffClient.post("/auth/resend-verification-email", {
+        email: email.trim().toLowerCase(),
+      });
+
+      return thunkAPI.fulfillWithValue(response.data);
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data || {
+          message: error.message || "Unable to resend verification email.",
+        },
       );
     }
   },
@@ -49,18 +84,16 @@ export const registerUser = createAsyncThunk(
 
 export const getAboutUser = createAsyncThunk(
   "user/getAboutUser",
-  async (user, thunkAPI) => {
+  async (_, thunkAPI) => {
     try {
-      const response = await clientServer.get("/get_user_and_profile", {
-        params: {
-          token: user.token,
-        },
-      });
+      const response = await bffClient.get("/auth/me");
 
       return thunkAPI.fulfillWithValue(response.data);
     } catch (error) {
       return thunkAPI.rejectWithValue(
-        error.response ? error.response.data : error.message,
+        error.response?.data || {
+          message: error.message || "Unable to fetch profile.",
+        },
       );
     }
   },
@@ -70,10 +103,15 @@ export const getAllUsers = createAsyncThunk(
   "user/getAllUsers",
   async (_, thunkAPI) => {
     try {
-      const response = await clientServer.get("/get_all_user_profiles");
+      const response = await bffClient.get("/user/get-all-users");
+
       return thunkAPI.fulfillWithValue(response.data);
     } catch (error) {
-      return thunkAPI.rejectWithValue(error.response.data);
+      return thunkAPI.rejectWithValue(
+        error.response?.data || {
+          message: "Unable to fetch users.",
+        },
+      );
     }
   },
 );
@@ -82,18 +120,18 @@ export const sendConnectionRequest = createAsyncThunk(
   "user/sendConnectionRequest",
   async (user, thunkAPI) => {
     try {
-      const response = await clientServer.post(
-        "/user/send_connection_request",
-        {
-          token: user.token,
-          connectionId: user.user_id,
-        },
-      );
-      thunkAPI.dispatch(getConnectionRequests({ token: user.token }));
+      const response = await bffClient.post("/user/send-connection-request", {
+        connectionId: user.user_id,
+      });
+
+      thunkAPI.dispatch(getConnectionRequests());
+
       return thunkAPI.fulfillWithValue(response.data);
     } catch (error) {
       return thunkAPI.rejectWithValue(
-        error.response ? error.response.data : error.message,
+        error.response?.data || {
+          message: error.message || "Unable to send connection request.",
+        },
       );
     }
   },
@@ -101,17 +139,16 @@ export const sendConnectionRequest = createAsyncThunk(
 
 export const getConnectionRequests = createAsyncThunk(
   "user/getConnectionRequests",
-  async (user, thunkAPI) => {
+  async (_, thunkAPI) => {
     try {
-      const response = await clientServer.get("/user/get_connection_requests", {
-        params: {
-          token: user.token,
-        },
-      });
+      const response = await bffClient.get("/user/get-connection-requests");
+
       return thunkAPI.fulfillWithValue(response.data.connections);
     } catch (error) {
       return thunkAPI.rejectWithValue(
-        error.response ? error.response.data : error.message,
+        error.response?.data || {
+          message: "Unable to fetch connection requests.",
+        },
       );
     }
   },
@@ -119,16 +156,17 @@ export const getConnectionRequests = createAsyncThunk(
 
 export const getMyConnectionRequest = createAsyncThunk(
   "user/getMyConnectionRequest",
-  async (user, thunkAPI) => {
+  async (_, thunkAPI) => {
     try {
-      const response = await clientServer.get("/user/user_connection_request", {
-        params: {
-          token: user.token,
-        },
-      });
+      const response = await bffClient.get("/user/my-connections");
+
       return thunkAPI.fulfillWithValue(response.data);
     } catch (error) {
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      return thunkAPI.rejectWithValue(
+        error.response?.data || {
+          message: "Unable to fetch your connections.",
+        },
+      );
     }
   },
 );
@@ -137,20 +175,62 @@ export const acceptConnection = createAsyncThunk(
   "user/acceptConnection",
   async (user, thunkAPI) => {
     try {
-      const response = await clientServer.post(
-        "/user/accept_connection_request",
-        {
-          token: user.token,
-          connectionId: user.connectionId,
-          accept_type: user.action,
-        },
-      );
+      const response = await bffClient.post("/user/accept-connection-request", {
+        connectionId: user.connectionId,
+        accept_type: user.action,
+      });
 
-      thunkAPI.dispatch(getConnectionRequests({ token: user.token }));
-      thunkAPI.dispatch(getMyConnectionRequest({ token: user.token }));
+      thunkAPI.dispatch(getConnectionRequests());
+      thunkAPI.dispatch(getMyConnectionRequest());
+
       return thunkAPI.fulfillWithValue(response.data);
     } catch (error) {
-      return thunkAPI.rejectWithValue(error.response.data.message);
+      return thunkAPI.rejectWithValue(
+        error.response?.data || {
+          message: "Unable to update connection request.",
+        },
+      );
+    }
+  },
+);
+
+export const removeConnection = createAsyncThunk(
+  "user/removeConnection",
+  async (connectedUserId, thunkAPI) => {
+    try {
+      const response = await bffClient.post("/user/remove_connection", {
+        connectedUserId,
+      });
+
+      // Connections list refresh karo
+      thunkAPI.dispatch(getMyConnectionRequest());
+
+      return thunkAPI.fulfillWithValue(response.data);
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data || {
+          message: error.message || "Unable to remove connection.",
+        },
+      );
+    }
+  },
+);
+
+export const getMutualConnections = createAsyncThunk(
+  "user/getMutualConnections",
+  async (userId, thunkAPI) => {
+    try {
+      const response = await bffClient.get("/user/mutual_connections", {
+        params: { userId },
+      });
+
+      return thunkAPI.fulfillWithValue(response.data);
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data || {
+          message: error.message || "Unable to fetch mutual connections.",
+        },
+      );
     }
   },
 );

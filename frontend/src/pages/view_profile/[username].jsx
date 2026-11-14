@@ -1,246 +1,462 @@
-// import { useSearchParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
-import clientServer from "../../config";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
+import Image from "next/image";
+import axios from "axios";
+import { bffClient, BASE_URL } from "../../config";
 import UserLayout from "../../layout/UserLayout";
 import DashboardLayout from "../../layout/DashboardLayout";
 import styles from "./index.module.css";
-import { BASE_URL } from "../../config";
 import { getAllPosts } from "../../config/redux/action/postAction";
 import { useRouter } from "next/router";
 import { useSelector, useDispatch } from "react-redux";
+
 import {
   getConnectionRequests,
   getMyConnectionRequest,
   sendConnectionRequest,
+  getMutualConnections,
 } from "../../config/redux/action/authAction";
 
 export default function ViewProfilePage({ userProfile }) {
-  // const searchParams = useSearchParams();
   const router = useRouter();
+  const dispatch = useDispatch();
+
   const postReducer = useSelector((state) => state.postReducer);
-  const dispath = useDispatch();
   const authState = useSelector((state) => state.auth);
-  const [userPosts, setUserPosts] = useState([]);
-  const [isCurrentUserInConnection, setIsCurrentUserInConnection] =
-    useState(false);
-  const [isConnectionNull, setIsConnectionNull] = useState(true);
 
-  const getUserPosts = async () => {
-    await dispath(getAllPosts());
-    await dispath(
-      getConnectionRequests({ token: localStorage.getItem("token") }),
-    );
-    dispath(
-      await getMyConnectionRequest({ token: localStorage.getItem("token") }),
-    );
-  };
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [isSendingRequest, setIsSendingRequest] = useState(false);
 
-  useEffect(() => {
-    let post = postReducer.posts.filter((post) => {
-      return post.userid.username === router.query.username;
-    });
-    setUserPosts(post);
-  }, [postReducer?.posts]);
+  const profileUser = userProfile?.userid || {};
 
-  useEffect(() => {
-    console.log(authState.connection, userProfile.userid._id);
+  const currentUserId = String(authState?.user?.userid?._id || "");
+  const targetUserId = String(profileUser?._id || "");
 
-    if (
-      authState.connection.some(
-        (user) => user.connectionId._id === userProfile.userid._id,
-      )
-    ) {
-      setIsCurrentUserInConnection(true);
-      if (
-        authState.connection.find(
-          (user) => user.connectionId._id === userProfile.userid._id,
-        ).status_accepted
-      ) {
-        setIsConnectionNull(false);
-      }
-    }
+  const isOwnProfile =
+    currentUserId && targetUserId && currentUserId === targetUserId;
 
-    if (
-      authState.connectionRequest.some(
-        (user) => user.userId._id === userProfile.userid._id,
-      )
-    ) {
-      setIsCurrentUserInConnection(true);
-      if (
-        authState.connectionRequest.find(
-          (user) => user.userId._id === userProfile.userid._id,
-        ).status_accepted
-      ) {
-        setIsConnectionNull(false);
-      }
-    }
-  }, [authState.connection, authState.connectionRequest]);
+  // Fetch posts and connections
+  const getUserPosts = useCallback(async () => {
+    await dispatch(getAllPosts());
+    await dispatch(getConnectionRequests());
+    await dispatch(getMyConnectionRequest());
+  }, [dispatch]);
+
   useEffect(() => {
     getUserPosts();
-  }, []);
+  }, [getUserPosts]);
+
+  // Fetch mutual connections
+  useEffect(() => {
+    if (currentUserId && targetUserId && currentUserId !== targetUserId) {
+      console.log("Mutual API called:", {
+        currentUserId,
+        targetUserId,
+      });
+      dispatch(getMutualConnections(targetUserId));
+    }
+  }, [dispatch, currentUserId, targetUserId]);
+
+  const mutualConnections = authState?.mutualConnections || [];
+  const mutualConnectionsCount = authState?.mutualConnectionsCount || 0;
+
+  const mutualConnectionsLoading = authState?.mutualConnectionsLoading || false;
+
+  const userPosts = useMemo(() => {
+    return (postReducer?.posts ?? []).filter(
+      (post) => post.userid?.username === router.query.username,
+    );
+  }, [postReducer?.posts, router.query.username]);
+
+  // Connection status
+  const connectionStatus = useMemo(() => {
+    if (!currentUserId || !targetUserId) return "connect";
+
+    if (currentUserId === targetUserId) return "self";
+
+    const allConnections = [
+      ...(authState?.connection ?? []),
+      ...(authState?.connectionRequest ?? []),
+    ];
+
+    const getId = (value) => String(value?._id ?? value ?? "");
+
+    const connected = allConnections.some((record) => {
+      const userId = getId(record.userId);
+      const connectionId = getId(record.connectionId);
+
+      return (
+        ((userId === currentUserId && connectionId === targetUserId) ||
+          (userId === targetUserId && connectionId === currentUserId)) &&
+        record.status_accepted === true
+      );
+    });
+
+    if (connected) return "connected";
+
+    const outgoingRequest = allConnections.some(
+      (record) =>
+        getId(record.userId) === currentUserId &&
+        getId(record.connectionId) === targetUserId &&
+        record.status_accepted === null,
+    );
+
+    if (outgoingRequest) return "outgoing_pending";
+
+    const incomingRequest = allConnections.some(
+      (record) =>
+        getId(record.userId) === targetUserId &&
+        getId(record.connectionId) === currentUserId &&
+        record.status_accepted === null,
+    );
+
+    if (incomingRequest) return "incoming_pending";
+
+    return "connect";
+  }, [
+    authState?.connection,
+    authState?.connectionRequest,
+    currentUserId,
+    targetUserId,
+  ]);
+
+  // Send connection request
+  const handleConnect = async () => {
+    if (!targetUserId || isSendingRequest || !currentUserId) return;
+
+    try {
+      setIsSendingRequest(true);
+
+      const result = await dispatch(
+        sendConnectionRequest({
+          user_id: targetUserId,
+        }),
+      );
+
+      if (sendConnectionRequest.fulfilled.match(result)) {
+        await Promise.all([
+          dispatch(getConnectionRequests()),
+          dispatch(getMyConnectionRequest()),
+        ]);
+      } else {
+        alert(result.payload?.message || "Unable to send connection request.");
+      }
+    } catch (error) {
+      console.error("Connection request error:", error);
+      alert("Unable to send connection request. Please try again.");
+    } finally {
+      setIsSendingRequest(false);
+    }
+  };
+
+  // Download resume
+  const handleDownloadResume = async () => {
+    try {
+      setIsDownloading(true);
+
+      const response = await bffClient.get("/user/download-resume", {
+        params: {
+          user_id: targetUserId,
+        },
+        responseType: "blob",
+      });
+
+      const pdfBlob = new Blob([response.data], {
+        type: "application/pdf",
+      });
+
+      const downloadUrl = window.URL.createObjectURL(pdfBlob);
+      const link = document.createElement("a");
+
+      link.href = downloadUrl;
+      link.download = "resume.pdf";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(downloadUrl);
+    } catch (error) {
+      console.error("Resume download error:", error);
+      alert("Unable to download resume. Please try again.");
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  const profileImage = profileUser.profilePicture
+    ? `${BASE_URL}/${profileUser.profilePicture}`
+    : "/default.jpg";
 
   return (
     <UserLayout>
       <DashboardLayout>
         <div className={styles.container}>
-          <div className={styles.backDropContainer}>
-            <img
-              className={styles.backDrop}
-              src={`${BASE_URL}/${userProfile.userid.profilePicture}`}
-              alt="backdrop"
-            ></img>
-          </div>
+          {/* Profile Header */}
+          <section className={styles.profileCard}>
+            <div className={styles.coverBanner}>
+              <div className={styles.coverPattern}></div>
+            </div>
 
-          <div className={styles.profileContainer_details}>
-            <div className={styles.profileContainer_flex}>
-              <div style={{ flex: "0.8" }}>
-                <div
-                  style={{
-                    display: "flex",
-                    width: "fit-content",
-                    alignItems: "center",
-                    gap: "1.2rem",
-                  }}
-                >
-                  <h2>{userProfile.userid.name}</h2>
-                  <p style={{ color: "grey" }}>
-                    @{userProfile.userid.username}
-                  </p>
+            <div className={styles.profileContent}>
+              <div className={styles.profileMain}>
+                <div className={styles.avatarWrapper}>
+                  <Image
+                    src={profileImage}
+                    alt={`${profileUser.name || "User"} profile picture`}
+                    width={120}
+                    height={120}
+                    unoptimized
+                  />
                 </div>
 
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "1.2rem",
-                  }}
-                >
-                  {isCurrentUserInConnection ? (
-                    <button className={styles.connectedButton}>
-                      {isConnectionNull ? "Pending" : "Connected"}
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => {
-                        setIsCurrentUserInConnection(true);
-                        setIsConnectionNull(true);
-                        dispath(
-                          sendConnectionRequest({
-                            token: localStorage.getItem("token"),
-                            user_id: userProfile.userid._id,
-                          }),
-                        );
-                      }}
-                      className={styles.connectBtn}
-                    >
-                      connect
-                    </button>
+                <div className={styles.profileInfo}>
+                  <span className={styles.profileLabel}>
+                    PROFESSIONAL PROFILE
+                  </span>
+
+                  <h1>{profileUser.name || "User"}</h1>
+
+                  <p className={styles.username}>
+                    @{profileUser.username || "username"}
+                  </p>
+
+                  {userProfile?.bio && (
+                    <p className={styles.bio}>{userProfile.bio}</p>
                   )}
-                  <div
-                    onClick={async () => {
-                      const response = await clientServer.get(
-                        `/user/download_resume?user_id=${userProfile.userid._id}`,
-                      );
-                      window.open(
-                        `${BASE_URL}/${response.data.message}`,
-                        "blank",
-                      );
-                    }}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <svg
-                      style={{ width: "1.2em" }}
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      strokeWidth={1.5}
-                      stroke="currentColor"
-                      className="size-6"
+
+                  <div className={styles.profileActions}>
+                    {connectionStatus !== "self" && (
+                      <>
+                        {connectionStatus === "connected" ? (
+                          <button
+                            type="button"
+                            className={styles.connectedButton}
+                            disabled
+                          >
+                            ✓ Connected
+                          </button>
+                        ) : connectionStatus === "outgoing_pending" ? (
+                          <button
+                            type="button"
+                            className={styles.connectedButton}
+                            disabled
+                          >
+                            Request Pending
+                          </button>
+                        ) : connectionStatus === "incoming_pending" ? (
+                          <button
+                            type="button"
+                            className={styles.connectedButton}
+                            disabled
+                          >
+                            Request Received
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={handleConnect}
+                            disabled={isSendingRequest}
+                            className={styles.connectBtn}
+                          >
+                            {isSendingRequest ? "Sending..." : "+ Connect"}
+                          </button>
+                        )}
+                      </>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleDownloadResume}
+                      disabled={isDownloading}
+                      className={styles.downloadButton}
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"
-                      />
-                    </svg>
+                      {isDownloading ? "Downloading..." : "Download Resume"}
+                    </button>
                   </div>
                 </div>
-                <div>
-                  <p>{userProfile.bio}</p>
+              </div>
+            </div>
+          </section>
+
+          {/* Mutual Connections */}
+          {!isOwnProfile &&
+            (mutualConnectionsLoading || mutualConnectionsCount > 0) && (
+              <section className={styles.mutualConnectionsCard}>
+                <div className={styles.mutualConnectionsHeader}>
+                  <div>
+                    <span className={styles.sectionEyebrow}>YOUR NETWORK</span>
+
+                    <h2>Mutual Connections</h2>
+
+                    <p>
+                      {mutualConnectionsLoading
+                        ? "Finding common connections..."
+                        : `${mutualConnectionsCount} ${
+                            mutualConnectionsCount === 1
+                              ? "connection"
+                              : "connections"
+                          } in common`}
+                    </p>
+                  </div>
+
+                  <span className={styles.mutualConnectionsIcon}>👥</span>
                 </div>
+
+                {mutualConnectionsLoading ? (
+                  <div className={styles.mutualLoading}>
+                    Loading mutual connections...
+                  </div>
+                ) : (
+                  <div className={styles.mutualConnectionsList}>
+                    {mutualConnections.slice(0, 6).map((person) => {
+                      const personImage = person.profilePicture
+                        ? `${BASE_URL}/${person.profilePicture}`
+                        : "/default.jpg";
+
+                      return (
+                        <div key={person._id} className={styles.mutualPerson}>
+                          <Image
+                            src={personImage}
+                            alt={`${person.name || "User"} profile`}
+                            width={48}
+                            height={48}
+                            className={styles.mutualAvatar}
+                            unoptimized
+                          />
+
+                          <div className={styles.mutualPersonInfo}>
+                            <strong>{person.name || "User"}</strong>
+                            <span>@{person.username || "username"}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {mutualConnectionsCount > 6 && (
+                      <div className={styles.mutualMore}>
+                        +{mutualConnectionsCount - 6} more
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+            )}
+
+          {/* Work History and Education */}
+          <div className={styles.detailsGrid}>
+            <section className={styles.sectionCard}>
+              <div className={styles.sectionHeading}>
+                <div>
+                  <span className={styles.sectionEyebrow}>EXPERIENCE</span>
+                  <h2>Work History</h2>
+                </div>
+
+                <span className={styles.sectionIcon}>▤</span>
               </div>
 
-              <div style={{ flex: "0.2" }}>
-                <h3>Recent Activity</h3>
-                {userPosts.map((post) => {
-                  return (
-                    <div key={post._id} className={styles.postCard}>
-                      <div className={styles.card}>
-                        <div className={styles.card_profileContainer}>
-                          {post.media !== "" ? (
-                            <img src={`${BASE_URL}/${post.media}`} alt=""></img>
-                          ) : (
-                            <div
-                              style={{ width: "3.4rem", height: "3.4rem" }}
-                            ></div>
-                          )}
-                        </div>
-                        <p>{post.body}</p>
+              {(userProfile?.pastWork || []).length > 0 ? (
+                <div className={styles.historyList}>
+                  {userProfile.pastWork.map((work, index) => (
+                    <div key={index} className={styles.historyItem}>
+                      <div className={styles.historyDot}></div>
+
+                      <div>
+                        <h3>{work.position || "Position"}</h3>
+                        <p>{work.company || "Company"}</p>
+                        <span>{work.years || "Duration not specified"}</span>
                       </div>
                     </div>
-                  );
-                })}
+                  ))}
+                </div>
+              ) : (
+                <div className={styles.emptySection}>
+                  No work history added yet.
+                </div>
+              )}
+            </section>
+
+            <section className={styles.sectionCard}>
+              <div className={styles.sectionHeading}>
+                <div>
+                  <span className={styles.sectionEyebrow}>QUALIFICATION</span>
+                  <h2>Education</h2>
+                </div>
+
+                <span className={styles.sectionIcon}>⌂</span>
               </div>
-            </div>
+
+              {(userProfile?.education || []).length > 0 ? (
+                <div className={styles.historyList}>
+                  {userProfile.education.map((edu, index) => (
+                    <div key={index} className={styles.historyItem}>
+                      <div className={styles.historyDot}></div>
+
+                      <div>
+                        <h3>{edu.degree || "Degree"}</h3>
+                        <p>{edu.school || "Institution"}</p>
+                        <span>{edu.fieldOfStudy || "Field not specified"}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className={styles.emptySection}>
+                  No education details added yet.
+                </div>
+              )}
+            </section>
           </div>
 
-          <div className="workHistory">
-            <h4>Work History</h4>
+          {/* Recent Activity */}
+          <section className={styles.activitySection}>
+            <div className={styles.sectionHeading}>
+              <div>
+                <span className={styles.sectionEyebrow}>LATEST UPDATES</span>
+                <h2>Recent Activity</h2>
+              </div>
 
-            <div className={styles.workHistoryContainer}>
-              {userProfile.pastWork.map((work, index) => {
-                return (
-                  <div key={index} className={styles.workHistoryCard}>
-                    <p
-                      style={{
-                        fontWeight: "bold",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.8rem",
-                      }}
-                    >
-                      {work.company} - {work.position}
-                    </p>
-                    <p>{work.years}</p>
-                  </div>
-                );
-              })}
+              <span className={styles.sectionIcon}>✦</span>
             </div>
-          </div>
 
-          <div className="workHistory">
-            <h4>Education</h4>
+            {userPosts.length > 0 ? (
+              <div className={styles.activityGrid}>
+                {userPosts.map((post) => (
+                  <article key={post._id} className={styles.postCard}>
+                    <div className={styles.postHeader}>
+                      <div className={styles.smallAvatar}>
+                        {(profileUser.name || "U").charAt(0).toUpperCase()}
+                      </div>
 
-            <div className={styles.workHistoryContainer}>
-              {userProfile.education?.map((edu, index) => {
-                return (
-                  <div key={index} className={styles.workHistoryCard}>
-                    <p
-                      style={{
-                        fontWeight: "bold",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.8rem",
-                      }}
-                    >
-                      {edu.school} - {edu.degree}
-                    </p>
-                    <p>{edu.fieldOfStudy}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+                      <div>
+                        <h3>{profileUser.name || "User"}</h3>
+                        <span>@{profileUser.username || "username"}</span>
+                      </div>
+                    </div>
+
+                    {post.body && (
+                      <p className={styles.postBody}>{post.body}</p>
+                    )}
+
+                    {post.media && (
+                      <div className={styles.postMedia}>
+                        <Image
+                          src={`${BASE_URL}/${post.media}`}
+                          alt="Post attachment"
+                          width={600}
+                          height={400}
+                          unoptimized
+                        />
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className={styles.emptySection}>
+                No recent activity to show.
+              </div>
+            )}
+          </section>
         </div>
       </DashboardLayout>
     </UserLayout>
@@ -248,22 +464,34 @@ export default function ViewProfilePage({ userProfile }) {
 }
 
 export async function getServerSideProps(context) {
-  console.log("view profile getServerSideProps");
-  console.log(context.query.username);
-
-  const request = await clientServer.get(
-    `/user/get_profile_based_on_username`,
-    {
-      params: {
-        username: context.query.username,
+  try {
+    const request = await axios.get(
+      `${process.env.BACKEND_URL}/user/get_profile_based_on_username`,
+      {
+        params: {
+          username: context.query.username,
+        },
       },
-    },
-  );
+    );
 
-  const response = await request.data;
-  console.log(request.data);
+    if (!request.data?.profile) {
+      return {
+        notFound: true,
+      };
+    }
 
-  return {
-    props: { userProfile: request.data.profile },
-  };
+    return {
+      props: {
+        userProfile: request.data.profile,
+      },
+    };
+  } catch (error) {
+    if (error.response?.status === 404) {
+      return {
+        notFound: true,
+      };
+    }
+
+    throw error;
+  }
 }

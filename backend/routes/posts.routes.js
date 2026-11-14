@@ -8,12 +8,16 @@ import {
   getCommentByPost,
   incrementLikes,
 } from "../controllers/post.controller.js";
+
 import multer from "multer";
 import { commentPost } from "../controllers/usre.controller.js";
 
+import authMiddleware from "../middleware/auth.middleware.js";
+import requireBffSecret from "../middleware/requireBffSecret.js";
+
 const router = Router();
 
-// Define your routes here
+// Public health check
 router.route("/").get(activeCheck);
 
 const storage = multer.diskStorage({
@@ -25,15 +29,32 @@ const storage = multer.diskStorage({
   },
 });
 
-const upload = multer({ storage: storage });
+const upload = multer({ storage });
 
-router.route("/post").post(upload.single("media"), createPost);
+// Protected post routes
+router
+  .route("/post")
+  .post(requireBffSecret, authMiddleware, upload.single("media"), createPost);
 
-router.route("/posts").get(getAllPost);
-router.route("/delete_post").delete(deletePost);
-router.route("/comment").post(commentPost);
-router.route("/get_comment").post(getCommentByPost);
-router.route("/delete_comment").delete(deleteCommentOfUser);
-router.route("/increment_like").post(incrementLikes);
+router
+  .route("/delete_post")
+  .delete(requireBffSecret, authMiddleware, deletePost);
+
+router.route("/comment").post(requireBffSecret, authMiddleware, commentPost);
+
+router
+  .route("/delete_comment")
+  .delete(requireBffSecret, authMiddleware, deleteCommentOfUser);
+
+router
+  .route("/increment_like")
+  .post(requireBffSecret, authMiddleware, incrementLikes);
+
+// Public read routes
+router.route("/posts").get(requireBffSecret, authMiddleware, getAllPost);
+
+router
+  .route("/get_comment")
+  .post(requireBffSecret, authMiddleware, getCommentByPost);
 
 export default router;

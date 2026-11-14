@@ -1,32 +1,416 @@
-.userCard {
-  display: flex;
+.connectionsPage {
   width: 100%;
-  gap: 1.2rem;
-  padding: 1.3rem;
-  align-items: center;
-  box-shadow: 10px 10px 10px 0px rgb(0, 0, 0, 0.1);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 10px 0 30px;
+  box-sizing: border-box;
 }
 
-.profilePicture > img {
-  width: 6.5rem;
+/* Page Heading */
+
+.pageHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 22px;
+  border: 1px solid #e7edf5;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.pageEyebrow {
+  color: #1769e0;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+.titleWithBadge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.titleWithBadge h1 {
+  margin: 8px 0;
+  color: #172b4d;
+  font-size: 25px;
+  font-weight: 750;
+}
+
+/* Red Pending Request Badge */
+
+.requestBadge {
+  min-width: 23px;
+  height: 23px;
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 50px;
+  background: #e53935;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(229, 57, 53, 0.2);
+}
+
+.pageHeading > div:first-child > p {
+  margin: 0;
+  color: #8492a6;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.networkCount {
+  min-width: 85px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #edf4ff;
+  text-align: center;
+}
+
+.networkCount span {
+  color: #1769e0;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.networkCount p {
+  margin: 3px 0 0;
+  color: #7185a3;
+  font-size: 10px;
+}
+
+/* Sections */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  color: #172b4d;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.sectionHeading p {
+  margin: 5px 0 0;
+  color: #94a0b0;
+  font-size: 11px;
+}
+
+.countBadge {
+  min-width: 27px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 7px;
+  border-radius: 20px;
+  background: #eaf2ff;
+  color: #1769e0;
+  font-size: 11px;
+  font-weight: 750;
+  box-sizing: border-box;
+}
+
+/* User Cards */
+
+.connectionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.userCard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 17px;
+  border: 1px solid #e7edf5;
+  border-radius: 15px;
+  background: #ffffff;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.userCard:hover {
+  transform: translateY(-2px);
+  border-color: #c7dcff;
+  box-shadow: 0 8px 22px rgba(31, 78, 140, 0.07);
+}
+
+.cardProfile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.profilePicture {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid #eaf2ff;
+  border-radius: 50%;
+  background: #edf4ff;
+}
+
+.profilePicture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   border-radius: 50%;
 }
 
-.myConnections {
-  display: flex;
-  width: 100%;
-  justify-content: space-around;
-  padding-bottom: 1.5rem;
-  cursor: pointer;
+.userInfo {
+  min-width: 0;
 }
 
-.connectedButton {
-  padding-inline: 0.8rem;
-  padding-block: 0.3rem;
-  margin-inline: 3.5rem;
-  outline: none;
-  border: 1px solid rgb(60, 60, 60);
-  color: rgb(119, 203, 248);
-  border-radius: 10px;
+.userInfo h3 {
+  overflow: hidden;
+  margin: 0;
+  color: #253858;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userInfo p {
+  overflow: hidden;
+  margin: 5px 0 0;
+  color: #94a0b0;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Action Buttons */
+
+.cardActions {
+  display: flex;
+  gap: 9px;
+}
+
+.acceptButton,
+.rejectButton {
+  flex: 1;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
   cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.acceptButton {
+  background: #1769e0;
+  color: #ffffff;
+}
+
+.acceptButton:hover {
+  background: #1055bd;
+}
+
+.rejectButton {
+  border-color: #e4eaf2;
+  background: #ffffff;
+  color: #738197;
+}
+
+.rejectButton:hover {
+  border-color: #f2cccc;
+  background: #fff3f3;
+  color: #d34b4b;
+}
+
+/* Connected Badge */
+
+.connectedBadge {
+  align-self: flex-start;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: #edf7f1;
+  color: #27834e;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Empty State */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 18px;
+  border: 1px dashed #dce5f0;
+  border-radius: 15px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.emptyIcon {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: #edf4ff;
+  color: #1769e0;
+  font-size: 22px;
+}
+
+.emptyState h3 {
+  margin: 0;
+  color: #253858;
+  font-size: 14px;
+}
+
+.emptyState p {
+  max-width: 300px;
+  margin: 7px 0 0;
+  color: #94a0b0;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .connectionGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .connectionsPage {
+    gap: 22px;
+    padding-top: 5px;
+  }
+
+  .pageHeading {
+    padding: 17px;
+  }
+
+  .titleWithBadge h1 {
+    font-size: 21px;
+  }
+
+  .networkCount {
+    min-width: 68px;
+    padding: 10px 7px;
+  }
+
+  .networkCount span {
+    font-size: 20px;
+  }
+
+  .sectionHeading h2 {
+    font-size: 15px;
+  }
+
+  .userCard {
+    padding: 14px;
+  }
+
+  .profilePicture {
+    width: 48px;
+    height: 48px;
+  }
+
+  .cardActions {
+    gap: 8px;
+  }
+
+  .acceptButton,
+  .rejectButton {
+    min-height: 38px;
+  }
+}
+
+/* Network Card Actions */
+
+.networkCardActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Remove Connection Button */
+
+.removeButton {
+  min-height: 34px;
+  padding: 7px 13px;
+  border: 1px solid #f0d5d5;
+  border-radius: 9px;
+  background: #fff5f5;
+  color: #d34b4b;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.removeButton:hover:not(:disabled) {
+  border-color: #e8aaaa;
+  background: #ffe8e8;
+  color: #b92f2f;
+}
+
+.removeButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .networkCardActions {
+    gap: 8px;
+  }
+
+  .removeButton {
+    min-height: 36px;
+    padding: 8px 12px;
+  }
 }

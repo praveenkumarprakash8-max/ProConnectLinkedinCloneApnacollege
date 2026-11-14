@@ -1,73 +1,96 @@
 .scrollComponent {
   display: flex;
   justify-content: center;
-  margin-bottom: 50px;
-}
-
-.createPostContainer {
-  display: flex;
-  gap: 10px;
   width: 100%;
-  padding-inline: 0.8rem;
-  align-items: center;
-  background: rgb(255, 246, 246);
-  position: relative;
-  border-radius: 10px;
+  padding: 24px 16px 50px;
+  box-sizing: border-box;
 }
 
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: 1.3rem;
-  max-width: 80%;
+  gap: 22px;
+  width: 100%;
+  max-width: 720px;
+  min-width: 0;
 }
 
-.uploadButton {
-  position: absolute;
-  right: 0;
-  bottom: -50px;
-  background: rgb(136, 240, 87);
-  color: white;
-  border-radius: 10px;
-  padding-inline: 1.2rem;
-  padding-block: 0.8rem;
-  cursor: pointer;
+.createPostCard {
+  width: 100%;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 16px;
+  box-shadow: 0 3px 14px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+}
+
+.createPostContainer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
 }
 
 .userProfile {
-  width: 45px;
-  height: 45px;
-  min-width: 45px;
-  min-height: 45px;
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  min-height: 46px;
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
+  border: 2px solid #e8efff;
 }
 
 .createPostContainer textarea {
   flex: 1;
-  height: 50px;
-  border: 1px solid #ccc;
-  border-radius: 10px;
+  min-width: 0;
+  height: 58px;
+  padding: 16px;
+  border: 1px solid #e1e7ef;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #172033;
   font-family: Arial, Helvetica, sans-serif;
-  padding: 10px 20px;
+  font-size: 14px;
   outline: none;
   resize: none;
   box-sizing: border-box;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.createPostContainer textarea:focus {
+  border-color: #2563eb;
+  background: #ffffff;
+}
+
+.createPostContainer textarea::placeholder {
+  color: #8994a5;
 }
 
 .Fab {
-  background: rgb(25, 91, 171);
-  border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  border-radius: 50%;
+  background: #2563eb;
   cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+  flex-shrink: 0;
+}
+
+.Fab:hover {
+  background: #1d4ed8;
+  transform: scale(1.05);
 }
 
 .Fab svg {
@@ -76,139 +99,448 @@
   stroke: #ffffff;
 }
 
+.selectedFile {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.selectedFile button {
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.postAction {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.uploadButton {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.uploadButton:hover {
+  background: #1d4ed8;
+}
+
+.uploadButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.postContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
 .singleCard {
   width: 100%;
-  border-radius: 10px 10px 0px 0px;
-  border-bottom: 1px solid rgb(179, 179, 179);
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 16px;
+  overflow: hidden;
+  box-sizing: border-box;
+  box-shadow: 0 3px 14px rgba(15, 23, 42, 0.04);
+  transition: box-shadow 0.2s;
+}
+
+.singleCard:hover {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
 }
 
 .singleCard_profileContainer {
   display: flex;
   align-items: flex-start;
-  gap: 1.2rem;
-  padding: 1.2rem;
-  padding-right: 3.4rem;
+  gap: 14px;
+  padding: 20px;
 }
 
-.singleCard_profileContainer > div {
+.postContent {
   flex: 1;
   width: 100%;
+  min-width: 0;
 }
 
-.singleCard_profileContainer > img {
-  width: 10%;
-  border-radius: 50%;
+.postHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.postName {
+  margin: 0;
+  color: #172033;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.postUsername {
+  margin: 4px 0 0;
+  color: #8792a2;
+  font-size: 13px;
+}
+
+.postBody {
+  margin: 14px 0 0;
+  color: #344054;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.deleteButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #dc2626;
+  cursor: pointer;
+}
+
+.deleteButton:hover {
+  background: #fef2f2;
+}
+
+.deleteButton svg {
+  width: 21px;
+  height: 21px;
 }
 
 .singleCard_image {
   width: 100%;
-  padding-top: 0.6rem;
-  height: fit-content;
+  padding-top: 14px;
   overflow: hidden;
 }
 
-.singleCard_image > img {
+.singleCard_image img {
+  display: block;
   width: 100%;
   height: auto;
-  object-fit: cover;
-  border-radius: 20px;
+  max-height: 520px;
+  object-fit: contain;
+  border-radius: 12px;
 }
 
 .optionContainer {
   display: flex;
-  height: 20%;
+  align-items: center;
+  justify-content: space-around;
   width: 100%;
-  justify-content: space-between;
-  padding-block: 0.6rem;
+  margin-top: 16px;
+  padding: 12px 0 0;
+  border-top: 1px solid #edf0f5;
 }
 
 .singleOption_optionContainer {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  flex: 1;
+  padding: 9px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 
-.singleOption_optionContainer > svg {
-  width: 22px;
-  height: 22px;
-  padding-top: 0;
-  min-width: none;
+.singleOption_optionContainer:hover {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.singleOption_optionContainer svg {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
 }
 
 .commentContainer {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgb(0, 0, 0, 0.7);
-  z-index: 2;
-  overflow: hidden;
-  justify-content: center;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(3px);
+  z-index: 1000;
   display: flex;
   align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
 }
 
 .allCommentsContainer {
-  width: 40vw;
-  height: 80vh;
-  background: white;
-  border-radius: 10px;
-  padding: 1.4rem;
+  width: 100%;
+  max-width: 560px;
+  height: min(80vh, 680px);
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 22px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  gap: 16px;
   overflow-y: auto;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
 }
 
-.allCommentsContainer::-webkit-scrollbar {
-  display: none;
+.commentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.commentHeader h2 {
+  margin: 0;
+  color: #172033;
+  font-size: 19px;
+}
+
+.commentHeader button {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.noComments {
+  text-align: center;
+  color: #8792a2;
+  padding: 20px 0;
+}
+
+.singleComment {
+  padding: 14px;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+  background: #fafcff;
+}
+
+.singleComment_profileContainer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.singleComment_profileContainer > div {
+  min-width: 0;
+}
+
+.commentName {
+  margin: 0;
+  color: #172033;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.commentUsername {
+  margin: 4px 0 0;
+  color: #8792a2;
+  font-size: 12px;
+}
+
+.commentBody {
+  margin: 0;
+  color: #344054;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.deleteCommentButton {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .postCommentContainer {
   position: sticky;
   bottom: 0;
   margin-top: auto;
-  background: white;
-  padding-top: 0.8rem;
+  padding-top: 14px;
+  background: #ffffff;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 1.2rem;
+  gap: 10px;
 }
 
-.postCommentContainer > input {
+.postCommentContainer input {
   flex: 1;
   min-width: 0;
-  padding-inline: 1.5rem;
-  padding-block: 1.2rem;
+  padding: 13px 16px;
+  border: 1px solid #e1e7ef;
   border-radius: 10px;
   outline: none;
-  border: none;
-  background-color: rgb(227, 225, 225);
+  background: #f8fafc;
+  color: #172033;
+  font-size: 14px;
+  box-sizing: border-box;
 }
 
-.postCommentContainer > input:focus {
-  border: 1px solid silver;
+.postCommentContainer input:focus {
+  border-color: #2563eb;
+  background: #ffffff;
 }
 
 .postCommentContainer_commentBtn {
-  flex: 0.1;
-  width: fit-content;
-  padding: 1.2rem;
-  background: rgb(77, 76, 77);
-
-  color: white;
+  padding: 13px 18px;
+  border: none;
+  background: #2563eb;
+  color: #ffffff;
   border-radius: 10px;
   text-align: center;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
+.postCommentContainer_commentBtn:hover {
+  background: #1d4ed8;
+}
+
+.loadingContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  color: #64748b;
+}
+
+/* Tablet */
+
+@media screen and (max-width: 900px) {
+  .scrollComponent {
+    padding: 20px 14px 40px;
+  }
+
+  .wrapper {
+    max-width: 680px;
+  }
+}
+
+/* Mobile */
+
 @media screen and (max-width: 600px) {
+  .scrollComponent {
+    padding: 14px 10px 35px;
+  }
+
+  .wrapper {
+    gap: 18px;
+  }
+
+  .createPostCard {
+    padding: 13px;
+  }
+
+  .createPostContainer {
+    gap: 9px;
+  }
+
+  .userProfile {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .createPostContainer textarea {
+    height: 48px;
+    padding: 13px 10px;
+    font-size: 13px;
+  }
+
+  .Fab {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+  }
+
+  .singleCard_profileContainer {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .optionContainer {
+    margin-top: 12px;
+  }
+
+  .singleOption_optionContainer {
+    gap: 5px;
+    padding: 9px 4px;
+    font-size: 12px;
+  }
+
+  .singleOption_optionContainer svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .commentContainer {
+    padding: 10px;
+  }
+
   .allCommentsContainer {
-    width: 90svw;
+    width: 100%;
+    max-width: none;
+    height: 85vh;
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .postCommentContainer {
+    gap: 7px;
+  }
+
+  .postCommentContainer input {
+    padding: 12px 10px;
+    font-size: 13px;
+  }
+
+  .postCommentContainer_commentBtn {
+    padding: 12px 13px;
   }
 }

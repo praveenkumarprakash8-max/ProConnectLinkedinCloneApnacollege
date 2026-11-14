@@ -39,3 +39,23 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+
+
+# Backend dependencies
+/backend/node_modules/
+
+# Frontend dependencies
+/frontend/node_modules/
+
+# Private user files
+/backend/private-resumes/
+/backend/uploads/private-resumes/
+
+# Environment files
+.env
+.env.*
+!.env.example
+/backend/.env
+/frontend/.env
+/frontend/.env.local

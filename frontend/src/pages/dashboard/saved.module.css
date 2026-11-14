@@ -1,0 +1,196 @@
+.savedPage {
+  width: 100%;
+  min-height: 80vh;
+  padding: 25px;
+  background: #f8fafc;
+}
+
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.pageHeader h1 {
+  color: #173b70;
+  font-size: 26px;
+  margin: 0 0 6px;
+}
+
+.pageHeader p {
+  color: #718096;
+  margin: 0;
+  font-size: 14px;
+}
+
+.totalCount {
+  background: #e8f1ff;
+  color: #1769e0;
+  padding: 9px 15px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.savedPostsList {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.postCard {
+  background: #fff;
+  border: 1px solid #e5eaf2;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 3px 12px rgba(20, 40, 80, 0.04);
+}
+
+.postHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.authorInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #e8f1ff;
+  color: #1769e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: 700;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.authorInfo h3 {
+  margin: 0 0 4px;
+  color: #243b5a;
+  font-size: 15px;
+}
+
+.authorInfo span {
+  color: #8794a8;
+  font-size: 12px;
+}
+
+.unsaveButton {
+  border: 1px solid #dce5f1;
+  background: #fff;
+  color: #526782;
+  border-radius: 8px;
+  padding: 9px 13px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: 0.2s ease;
+}
+
+.unsaveButton:hover {
+  background: #fff1f1;
+  color: #dc4545;
+  border-color: #ffd1d1;
+}
+
+.postBody {
+  color: #43536a;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 20px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.postMedia {
+  width: 100%;
+  margin-top: 15px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+
+.mediaContent {
+  width: 100%;
+  height: auto;
+  max-height: 500px;
+  object-fit: contain;
+  display: block;
+}
+
+.postFooter {
+  border-top: 1px solid #edf0f5;
+  margin-top: 18px;
+  padding-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #75849a;
+  font-size: 12px;
+}
+
+.emptyState,
+.statusMessage {
+  background: #fff;
+  border: 1px solid #e5eaf2;
+  border-radius: 14px;
+  padding: 55px 20px;
+  text-align: center;
+  color: #718096;
+}
+
+.emptyIcon {
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.emptyState h2 {
+  color: #263e60;
+  font-size: 19px;
+  margin: 0 0 8px;
+}
+
+.emptyState p {
+  margin: 0;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .savedPage {
+    padding: 15px;
+  }
+
+  .pageHeader h1 {
+    font-size: 21px;
+  }
+
+  .postCard {
+    padding: 15px;
+  }
+
+  .unsaveButton {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}

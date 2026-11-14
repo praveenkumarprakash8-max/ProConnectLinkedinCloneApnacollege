@@ -7,12 +7,8 @@ export const activeCheck = async (req, res) => {
 
 export const createPost = async (req, res) => {
   try {
-    const { token, body } = req.body;
-
-    const user = await User.findOne({ token: token });
-    if (!user) {
-      return res.status(404).json({ message: "user not found" });
-    }
+    const user = req.user;
+    const { body } = req.body;
 
     const post = new Post({
       userid: user._id,
@@ -22,105 +18,185 @@ export const createPost = async (req, res) => {
     });
 
     await post.save();
-    return res.status(200).json({ message: "Post created" });
+
+    return res.status(200).json({
+      message: "Post created",
+    });
   } catch (error) {
-    return res.status(500).json({ message: "error message" });
+    console.error("Create post error:", error.message);
+
+    return res.status(500).json({
+      message: "Unable to create post.",
+    });
   }
 };
 
 export const getAllPost = async (req, res) => {
   try {
-    const posts = await Post.find().populate(
-      "userid",
-      "name username email profilePicture",
-    );
-    return res.json({ posts });
+    const posts = await Post.find()
+      .populate("userid", "name username profilePicture")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({ posts });
   } catch (error) {
-    return res.status(500).json({ message: "error message" });
+    console.error("Get all posts error:", error.message);
+
+    return res.status(500).json({
+      message: "Unable to fetch posts.",
+    });
   }
 };
 
 export const deletePost = async (req, res) => {
-  const { token, post_id } = req.body;
-  try {
-    const user = await User.findOne({ token: token }).select("_id");
+  const { post_id } = req.body;
 
-    if (!user) {
-      return res.status(404).json({ message: "user not found" });
+  try {
+    const userId = req.user._id;
+
+    if (!post_id) {
+      return res.status(400).json({
+        message: "Post ID is required.",
+      });
     }
-    const post = await Post.findOne({ _id: post_id });
+
+    const post = await Post.findOne({
+      _id: post_id,
+      userid: userId,
+    });
 
     if (!post) {
-      return res.status(404).json({ message: "post not found" });
+      return res.status(404).json({
+        message: "Post not found or unauthorized.",
+      });
     }
 
-    if (post.userid.toString() !== user._id.toString()) {
-      return res.status(404).json({ message: "Unauthorized" });
-    }
+    await Post.deleteOne({ _id: post._id });
 
-    await Post.deleteOne({ _id: post_id });
-    return res.json({ message: "Post deleted" });
+    return res.json({
+      message: "Post deleted successfully.",
+    });
   } catch (error) {
-    return res.status(500).json({ message: "error message" });
+    console.error("Delete post error:", error.message);
+
+    return res.status(500).json({
+      message: "Unable to delete post.",
+    });
   }
 };
 
 export const getCommentByPost = async (req, res) => {
-  const post_id = req.body.post_id || req.query.post_id;
-  // console.log("post_id", post_id);
+  const post_id = req.body?.post_id || req.query?.post_id;
+
   try {
-    const post = await Post.findOne({ _id: post_id });
-    if (!post) {
-      return res.status(404).json({ message: "post not found" });
+    if (!post_id) {
+      return res.status(400).json({
+        message: "Post ID is required.",
+      });
     }
+
+    const post = await Post.findById(post_id);
+
+    if (!post) {
+      return res.status(404).json({
+        message: "Post not found.",
+      });
+    }
+
     const comments = await Comment.find({ postid: post_id })
       .populate("userid", "name username profilePicture")
       .sort({ _id: -1 });
 
-    return res.json(comments);
+    return res.status(200).json(comments);
   } catch (error) {
-    return res.status(500).json({ message: "error message" });
+    console.error("Get comments error:", error.message);
+
+    return res.status(500).json({
+      message: "Unable to fetch comments.",
+    });
   }
 };
 
 export const deleteCommentOfUser = async (req, res) => {
-  const { token, comment_id } = req.body;
+  const { comment_id } = req.body;
+
   try {
-    const user = await User.findOne({ token: token });
-    if (!user) {
-      return res.status(404).json({ message: "user not found" }).select("_id");
+    const userId = req.user._id;
+
+    if (!comment_id) {
+      return res.status(400).json({
+        message: "Comment ID is required.",
+      });
     }
 
-    const comment = await Comment.findOne({ _id: comment_id });
+    const comment = await Comment.findOne({
+      _id: comment_id,
+      userid: userId,
+    });
+
     if (!comment) {
-      return res.status(404).json({ message: "comment not found" });
+      return res.status(404).json({
+        message: "Comment not found or unauthorized.",
+      });
     }
 
-    if (comment.userid.toString() !== user._id.toString()) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
+    await Comment.deleteOne({ _id: comment._id });
 
-    await Comment.deleteOne({ _id: comment_id });
-    return res.json({ message: "comment deleted" });
+    return res.status(200).json({
+      message: "Comment deleted successfully.",
+    });
   } catch (error) {
-    return res.status(500).json({ message: "error message" });
+    console.error("Delete comment error:", error.message);
+
+    return res.status(500).json({
+      message: "Unable to delete comment.",
+    });
   }
 };
 
 export const incrementLikes = async (req, res) => {
   const { post_id } = req.body;
+
   try {
-    const post = await Post.findOne({ _id: post_id });
-    if (!post) {
-      return res.status(404).json({ message: "post not found" });
+    const userId = req.user._id;
+
+    if (!post_id) {
+      return res.status(400).json({
+        message: "Post ID is required.",
+      });
     }
 
-    // Agar likes undefined/null hai toh 0 lega, fir + 1 karega
-    post.likes = (post.likes || 0) + 1;
+    const post = await Post.findById(post_id);
+
+    if (!post) {
+      return res.status(404).json({
+        message: "Post not found.",
+      });
+    }
+
+    const alreadyLiked = post.likedBy.some(
+      (id) => id.toString() === userId.toString(),
+    );
+
+    if (alreadyLiked) {
+      post.likedBy.pull(userId);
+      post.likes = Math.max(0, post.likes - 1);
+    } else {
+      post.likedBy.addToSet(userId);
+      post.likes += 1;
+    }
+
     await post.save();
 
-    return res.json({ message: "Likes incremented" });
+    return res.status(200).json({
+      message: alreadyLiked ? "Post unliked." : "Post liked.",
+      likes: post.likes,
+      liked: !alreadyLiked,
+    });
   } catch (error) {
-    return res.status(500).json({ message: error.message });
+    console.error("Like error:", error.message);
+
+    return res.status(500).json({
+      message: "Unable to update like.",
+    });
   }
 };
