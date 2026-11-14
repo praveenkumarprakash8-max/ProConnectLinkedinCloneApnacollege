@@ -1,8 +1,8 @@
 import dotenv from "dotenv";
 
-const envResult = dotenv.config();
-
-console.log("ENV ERROR:", envResult.error?.message || "No error");
+if (process.env.NODE_ENV !== "production") {
+  dotenv.config();
+}
 
 console.log("BREVO_API_KEY loaded:", Boolean(process.env.BREVO_API_KEY));
 console.log(
