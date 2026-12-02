@@ -1,14 +1,30 @@
 import React, { useEffect } from "react";
 import Image from "next/image";
 import { useDispatch, useSelector } from "react-redux";
+
 import UserLayout from "../../layout/UserLayout";
 import DashboardLayout from "../../layout/DashboardLayout";
+
 import {
   getSavedPosts,
   unsavePost,
 } from "../../config/redux/action/postAction";
+
 import { BASE_URL } from "../../config";
 import styles from "./saved.module.css";
+
+// Cloudinary URLs aur old local uploads dono support karega
+const getFileUrl = (file) => {
+  if (!file) {
+    return `${BASE_URL.replace(/\/$/, "")}/default.jpg`;
+  }
+
+  if (/^https?:\/\//i.test(file)) {
+    return file;
+  }
+
+  return `${BASE_URL.replace(/\/$/, "")}/${file.replace(/^\/+/, "")}`;
+};
 
 export default function SavedPosts() {
   const dispatch = useDispatch();
@@ -20,14 +36,6 @@ export default function SavedPosts() {
   }, [dispatch]);
 
   const savedPosts = postState.savedPosts || [];
-
-  const getFileUrl = (file) => {
-    if (!file) return "";
-
-    if (file.startsWith("http")) return file;
-
-    return `${BASE_URL.replace(/\/$/, "")}/${file.replace(/^\//, "")}`;
-  };
 
   const handleUnsave = async (postId) => {
     try {
@@ -69,8 +77,9 @@ export default function SavedPosts() {
 
                 const author = post.userid || {};
                 const authorName = author.name || "ProConnect User";
-                const profilePicture = author.profilePicture;
-                const mediaUrl = getFileUrl(post.media);
+                const profilePicture = author.profilePicture || "default.jpg";
+
+                const mediaUrl = post.media ? getFileUrl(post.media) : "";
 
                 return (
                   <article
@@ -80,17 +89,13 @@ export default function SavedPosts() {
                     <div className={styles.postHeader}>
                       <div className={styles.authorInfo}>
                         <div className={styles.avatar}>
-                          {profilePicture ? (
-                            <Image
-                              src={getFileUrl(profilePicture)}
-                              alt={authorName}
-                              width={48}
-                              height={48}
-                              unoptimized
-                            />
-                          ) : (
-                            authorName.charAt(0).toUpperCase()
-                          )}
+                          <Image
+                            src={getFileUrl(profilePicture)}
+                            alt={`${authorName} profile picture`}
+                            width={48}
+                            height={48}
+                            unoptimized
+                          />
                         </div>
 
                         <div>

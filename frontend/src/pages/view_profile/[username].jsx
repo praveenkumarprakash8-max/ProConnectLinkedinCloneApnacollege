@@ -16,6 +16,22 @@ import {
   getMutualConnections,
 } from "../../config/redux/action/authAction";
 
+const getFileUrl = (file) => {
+  const baseUrl = BASE_URL.endsWith("/") ? BASE_URL.slice(0, -1) : BASE_URL;
+
+  if (!file) {
+    return `${baseUrl}/default.jpg`;
+  }
+
+  if (file.startsWith("https://") || file.startsWith("http://")) {
+    return file;
+  }
+
+  const cleanFile = file.startsWith("/") ? file.slice(1) : file;
+
+  return `${baseUrl}/${cleanFile}`;
+};
+
 export default function ViewProfilePage({ userProfile }) {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -183,9 +199,7 @@ export default function ViewProfilePage({ userProfile }) {
     }
   };
 
-  const profileImage = profileUser.profilePicture
-    ? `${BASE_URL}/${profileUser.profilePicture}`
-    : "/default.jpg";
+  const profileImage = getFileUrl(profileUser.profilePicture);
 
   return (
     <UserLayout>
@@ -309,9 +323,7 @@ export default function ViewProfilePage({ userProfile }) {
                 ) : (
                   <div className={styles.mutualConnectionsList}>
                     {mutualConnections.slice(0, 6).map((person) => {
-                      const personImage = person.profilePicture
-                        ? `${BASE_URL}/${person.profilePicture}`
-                        : "/default.jpg";
+                      const personImage = getFileUrl(person.profilePicture);
 
                       return (
                         <div key={person._id} className={styles.mutualPerson}>
@@ -440,7 +452,7 @@ export default function ViewProfilePage({ userProfile }) {
                     {post.media && (
                       <div className={styles.postMedia}>
                         <Image
-                          src={`${BASE_URL}/${post.media}`}
+                          src={getFileUrl(post.media)}
                           alt="Post attachment"
                           width={600}
                           height={400}

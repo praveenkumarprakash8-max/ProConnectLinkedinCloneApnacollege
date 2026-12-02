@@ -30,16 +30,22 @@ import authMiddleware from "../middleware/auth.middleware.js";
 
 const router = Router();
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, "uploads/");
+// Profile picture upload validation
+const upload = multer({
+  storage: multer.memoryStorage(),
+
+  limits: {
+    fileSize: 5 * 1024 * 1024, // Maximum 5 MB
   },
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + "-" + file.originalname);
+
+  fileFilter: (req, file, cb) => {
+    if (!file.mimetype.startsWith("image/")) {
+      return cb(new Error("Only image files are allowed!"));
+    }
+
+    cb(null, true);
   },
 });
-
-const upload = multer({ storage });
 
 // Public routes
 router.route("/register").post(requireBffSecret, register);

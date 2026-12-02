@@ -20,16 +20,22 @@ const router = Router();
 // Public health check
 router.route("/").get(activeCheck);
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, "uploads/");
+// Image upload validation
+const upload = multer({
+  storage: multer.memoryStorage(),
+
+  limits: {
+    fileSize: 5 * 1024 * 1024, // Maximum 5 MB
   },
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + "-" + file.originalname);
+
+  fileFilter: (req, file, cb) => {
+    if (!file.mimetype.startsWith("image/")) {
+      return cb(new Error("Only image files are allowed!"));
+    }
+
+    cb(null, true);
   },
 });
-
-const upload = multer({ storage });
 
 // Protected post routes
 router
@@ -50,7 +56,7 @@ router
   .route("/increment_like")
   .post(requireBffSecret, authMiddleware, incrementLikes);
 
-// Public read routes
+// Protected read routes
 router.route("/posts").get(requireBffSecret, authMiddleware, getAllPost);
 
 router

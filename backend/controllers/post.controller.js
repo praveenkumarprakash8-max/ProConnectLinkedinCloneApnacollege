@@ -1,28 +1,55 @@
 import User from "../models/user.model.js";
 import Post from "../models/post.model.js";
 import Comment from "../models/comment.model.js";
+
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from "../services/cloudinary.service.js";
+
 export const activeCheck = async (req, res) => {
   return res.status(200).json({ message: "Active" });
 };
 
 export const createPost = async (req, res) => {
+  let uploadedMedia = null;
+
   try {
     const user = req.user;
     const { body } = req.body;
 
+    if (!body?.trim() && !req.file) {
+      return res.status(400).json({
+        message: "Post text or media is required.",
+      });
+    }
+
+    if (req.file) {
+      uploadedMedia = await uploadToCloudinary(req.file.buffer);
+    }
+
     const post = new Post({
       userid: user._id,
       body: body || "",
-      media: req.file ? req.file.filename : "",
-      fileType: req.file ? req.file.mimetype.split("/")[1] : "",
+      media: uploadedMedia?.url || "",
+      mediaPublicId: uploadedMedia?.publicId || "",
+      fileType: uploadedMedia?.format || "",
     });
 
     await post.save();
 
-    return res.status(200).json({
+    return res.status(201).json({
       message: "Post created",
     });
   } catch (error) {
+    if (uploadedMedia?.publicId) {
+      try {
+        await deleteFromCloudinary(uploadedMedia.publicId);
+      } catch (cleanupError) {
+        console.error("Cloudinary cleanup error:", cleanupError.message);
+      }
+    }
+
     console.error("Create post error:", error.message);
 
     return res.status(500).json({
@@ -72,7 +99,15 @@ export const deletePost = async (req, res) => {
 
     await Post.deleteOne({ _id: post._id });
 
-    return res.json({
+    if (post.mediaPublicId) {
+      try {
+        await deleteFromCloudinary(post.mediaPublicId);
+      } catch (cloudinaryError) {
+        console.error("Cloudinary delete error:", cloudinaryError.message);
+      }
+    }
+
+    return res.status(200).json({
       message: "Post deleted successfully.",
     });
   } catch (error) {
@@ -83,7 +118,6 @@ export const deletePost = async (req, res) => {
     });
   }
 };
-
 export const getCommentByPost = async (req, res) => {
   const post_id = req.body?.post_id || req.query?.post_id;
 

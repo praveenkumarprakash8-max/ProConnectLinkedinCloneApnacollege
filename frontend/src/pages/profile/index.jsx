@@ -8,6 +8,19 @@ import { getAllPosts } from "../../config/redux/action/postAction";
 import { bffClient, BASE_URL } from "../../config";
 import styles from "./index.module.css";
 
+// Cloudinary URL and old local uploads support
+const getFileUrl = (file) => {
+  if (!file) {
+    return `${BASE_URL.replace(/\/$/, "")}/default.jpg`;
+  }
+
+  if (/^https?:\/\//i.test(file)) {
+    return file;
+  }
+
+  return `${BASE_URL.replace(/\/$/, "")}/${file.replace(/^\/+/, "")}`;
+};
+
 function ProfileEditor({ initialProfile, posts }) {
   const dispatch = useDispatch();
 
@@ -184,7 +197,7 @@ function ProfileEditor({ initialProfile, posts }) {
             <div className={styles.profileMain}>
               <div className={styles.avatarWrapper}>
                 <Image
-                  src={`${BASE_URL}/${userProfile.userid.profilePicture || "default.jpg"}`}
+                  src={getFileUrl(userProfile.userid.profilePicture)}
                   alt="Profile picture"
                   width={120}
                   height={120}
@@ -281,7 +294,6 @@ function ProfileEditor({ initialProfile, posts }) {
             <div className={styles.sectionHeading}>
               <div>
                 <span className={styles.sectionEyebrow}>EXPERIENCE</span>
-
                 <h2>Work History</h2>
               </div>
 
@@ -322,7 +334,6 @@ function ProfileEditor({ initialProfile, posts }) {
             <div className={styles.sectionHeading}>
               <div>
                 <span className={styles.sectionEyebrow}>QUALIFICATION</span>
-
                 <h2>Education</h2>
               </div>
 
@@ -364,7 +375,6 @@ function ProfileEditor({ initialProfile, posts }) {
           <div className={styles.sectionHeading}>
             <div>
               <span className={styles.sectionEyebrow}>YOUR POSTS</span>
-
               <h2>Recent Activity</h2>
             </div>
 
@@ -391,7 +401,7 @@ function ProfileEditor({ initialProfile, posts }) {
                   {post.media && (
                     <div className={styles.postMedia}>
                       <Image
-                        src={`${BASE_URL}/${post.media}`}
+                        src={getFileUrl(post.media)}
                         alt="Post attachment"
                         width={600}
                         height={400}

@@ -14,6 +14,11 @@ import { OAuth2Client } from "google-auth-library";
 import mongoose from "mongoose";
 import SavedPost from "../models/savedPost.model.js";
 
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from "../services/cloudinary.service.js";
+
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const convertUserDataToPDF = (userData) => {
@@ -513,6 +518,8 @@ export const googleLogin = async (req, res) => {
 };
 
 export const uploadProfilePicture = async (req, res) => {
+  let uploadedPicture = null;
+
   try {
     const user = req.user;
 
@@ -528,13 +535,46 @@ export const uploadProfilePicture = async (req, res) => {
       });
     }
 
-    user.profilePicture = req.file.filename;
+    if (!req.file.mimetype?.startsWith("image/")) {
+      return res.status(400).json({
+        message: "Only image files are allowed.",
+      });
+    }
+
+    const oldPublicId = user.profilePicturePublicId;
+
+    uploadedPicture = await uploadToCloudinary(req.file.buffer, {
+      folder: "pro-connect/profile-pictures",
+    });
+
+    user.profilePicture = uploadedPicture.url;
+    user.profilePicturePublicId = uploadedPicture.publicId;
+
     await user.save();
+
+    if (oldPublicId && oldPublicId !== uploadedPicture.publicId) {
+      try {
+        await deleteFromCloudinary(oldPublicId);
+      } catch (cleanupError) {
+        console.error(
+          "Old profile picture cleanup error:",
+          cleanupError.message,
+        );
+      }
+    }
 
     return res.status(200).json({
       message: "Profile picture updated successfully.",
     });
   } catch (error) {
+    if (uploadedPicture?.publicId) {
+      try {
+        await deleteFromCloudinary(uploadedPicture.publicId);
+      } catch (cleanupError) {
+        console.error("Cloudinary cleanup error:", cleanupError.message);
+      }
+    }
+
     console.error("Profile picture update error:", error.message);
 
     return res.status(500).json({

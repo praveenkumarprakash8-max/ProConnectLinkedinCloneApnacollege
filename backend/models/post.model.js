@@ -31,6 +31,10 @@ const postSchema = new mongoose.Schema({
     type: String,
     default: "",
   },
+  mediaPublicId: {
+    type: String,
+    default: "",
+  },
   active: {
     type: Boolean,
     default: true,

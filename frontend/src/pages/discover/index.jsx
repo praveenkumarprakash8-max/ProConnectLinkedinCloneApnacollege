@@ -8,6 +8,18 @@ import { BASE_URL } from "../../config";
 import { useRouter } from "next/router";
 import styles from "./discover.module.css";
 
+const getFileUrl = (file) => {
+  if (!file) {
+    return `${BASE_URL.replace(/\/$/, "")}/default.jpg`;
+  }
+
+  if (/^https?:\/\//i.test(file)) {
+    return file;
+  }
+
+  return `${BASE_URL.replace(/\/$/, "")}/${file.replace(/^\/+/, "")}`;
+};
+
 export default function DiscoverPage() {
   const authState = useSelector((state) => state.auth);
   const dispatch = useDispatch();
@@ -70,10 +82,7 @@ export default function DiscoverPage() {
               <div className={styles.allUserProfiles}>
                 {users.map((user) => {
                   const profilePicture = user.userid.profilePicture;
-
-                  const imageSrc = profilePicture
-                    ? `${BASE_URL}/${profilePicture}`
-                    : "/default.jpg";
+                  const imageSrc = getFileUrl(profilePicture);
 
                   return (
                     <button

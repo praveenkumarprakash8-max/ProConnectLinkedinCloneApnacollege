@@ -13,6 +13,18 @@ import styles from "./index.module.css";
 import { BASE_URL } from "../../config";
 import { useRouter } from "next/router";
 
+const getFileUrl = (file) => {
+  if (!file) {
+    return `${BASE_URL.replace(/\/$/, "")}/default.jpg`;
+  }
+
+  if (/^https?:\/\//i.test(file)) {
+    return file;
+  }
+
+  return `${BASE_URL.replace(/\/$/, "")}/${file.replace(/^\/+/, "")}`;
+};
+
 export default function MyConnections() {
   const dispatch = useDispatch();
   const authState = useSelector((state) => state.auth);
@@ -83,9 +95,7 @@ export default function MyConnections() {
   };
 
   const getProfileImage = (user) => {
-    return user?.profilePicture
-      ? `${BASE_URL}/${user.profilePicture}`
-      : "/default.jpg";
+    return getFileUrl(user?.profilePicture);
   };
 
   return (

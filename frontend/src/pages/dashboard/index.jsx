@@ -26,6 +26,19 @@ import styles from "./index.module.css";
 import { BASE_URL } from "../../config";
 import { resetPostId } from "../../config/redux/reducer/postReducer";
 
+// Cloudinary URL aur old local image dono support karega
+const getFileUrl = (filePath) => {
+  if (!filePath) {
+    return `${BASE_URL}/default.jpg`;
+  }
+
+  if (filePath.startsWith("https://") || filePath.startsWith("http://")) {
+    return filePath;
+  }
+
+  return `${BASE_URL}/${filePath}`;
+};
+
 export default function Dashboard() {
   const authState = useSelector((state) => state.auth);
   const postState = useSelector((state) => state.postReducer);
@@ -142,7 +155,9 @@ export default function Dashboard() {
               <div className={styles.createPostContainer}>
                 <Image
                   className={styles.userProfile}
-                  src={`${BASE_URL}/${authState.user.userid?.profilePicture || "default.jpg"}`}
+                  src={getFileUrl(
+                    authState.user.userid?.profilePicture || "default.jpg",
+                  )}
                   alt="Your profile picture"
                   width={50}
                   height={50}
@@ -224,7 +239,9 @@ export default function Dashboard() {
                     <div className={styles.singleCard_profileContainer}>
                       <Image
                         className={styles.userProfile}
-                        src={`${BASE_URL}/${post.userid?.profilePicture || "default.jpg"}`}
+                        src={getFileUrl(
+                          post.userid?.profilePicture || "default.jpg",
+                        )}
                         alt={`${post.userid?.name || "User"} profile picture`}
                         width={50}
                         height={50}
@@ -276,7 +293,7 @@ export default function Dashboard() {
                         {post.media && (
                           <div className={styles.singleCard_image}>
                             <Image
-                              src={`${BASE_URL}/${post.media}`}
+                              src={getFileUrl(post.media)}
                               alt="Post attachment"
                               width={600}
                               height={400}
@@ -415,7 +432,9 @@ export default function Dashboard() {
                   <div className={styles.singleComment_profileContainer}>
                     <Image
                       className={styles.userProfile}
-                      src={`${BASE_URL}/${comment.userid?.profilePicture || "default.jpg"}`}
+                      src={getFileUrl(
+                        comment.userid?.profilePicture || "default.jpg",
+                      )}
                       alt={`${comment.userid?.name || "User"} profile picture`}
                       width={50}
                       height={50}
