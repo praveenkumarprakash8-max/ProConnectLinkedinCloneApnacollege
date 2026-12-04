@@ -1,7 +1,9 @@
 import React, { useEffect } from "react";
+import Image from "next/image";
 import styles from "./index.module.css";
 import { useRouter } from "next/router";
 import { useDispatch, useSelector } from "react-redux";
+import { BASE_URL } from "../../config";
 import {
   getAboutUser,
   getConnectionRequests,
@@ -54,6 +56,21 @@ function NavigationIcon({ children }) {
   );
 }
 
+// Supports Cloudinary URLs and old local image paths.
+const getFileUrl = (file) => {
+  const baseUrl = BASE_URL.replace(/\/$/, "");
+
+  if (!file) {
+    return `${baseUrl}/default.jpg`;
+  }
+
+  if (/^https?:\/\//i.test(file)) {
+    return file;
+  }
+
+  return `${baseUrl}/${file.replace(/^\/+/, "")}`;
+};
+
 export default function DashboardLayout({ children }) {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -92,9 +109,24 @@ export default function DashboardLayout({ children }) {
     router.push(path);
   };
 
-  const profiles = authState.all_users || [];
+  // Backend already filters active, email-verified users.
+  // Ignore incomplete profile records.
+  const profiles = (authState?.all_users || []).filter(
+    (profile) =>
+      profile?.userid &&
+      typeof profile.userid === "object" &&
+      profile.userid.name &&
+      profile.userid.username,
+  );
 
-  const RequestBadge = () => {
+  const openProfile = (username) => {
+    if (username) {
+      router.push(`/view_profile/${username}`);
+    }
+  };
+
+  // Render connection request badge.
+  const renderRequestBadge = () => {
     if (pendingRequestsCount === 0) return null;
 
     return (
@@ -107,7 +139,8 @@ export default function DashboardLayout({ children }) {
     );
   };
 
-  const SavedBadge = () => {
+  // Render saved posts badge.
+  const renderSavedBadge = () => {
     if (savedPostsCount === 0) return null;
 
     return (
@@ -119,6 +152,92 @@ export default function DashboardLayout({ children }) {
       </span>
     );
   };
+
+  // Render profile cards for desktop and mobile.
+  const renderProfileCards = (mobile = false) => (
+    <div className={mobile ? styles.mobileProfileList : styles.profileList}>
+      {profiles.length > 0 ? (
+        profiles.slice(0, 8).map((profile) => {
+          const user = profile.userid;
+          const name = user.name;
+          const username = user.username;
+
+          if (mobile) {
+            return (
+              <button
+                type="button"
+                key={profile._id}
+                className={styles.mobileProfileCard}
+                onClick={() => openProfile(username)}
+              >
+                <Image
+                  src={getFileUrl(user.profilePicture)}
+                  alt={`${name}'s profile`}
+                  width={58}
+                  height={58}
+                  unoptimized
+                  className={styles.mobileProfileAvatar}
+                  onError={(event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.src = getFileUrl("default.jpg");
+                  }}
+                />
+
+                <span className={styles.mobileProfileName}>{name}</span>
+
+                <span className={styles.mobileProfileUsername}>
+                  @{username}
+                </span>
+
+                <span className={styles.mobileViewProfile}>View Profile</span>
+              </button>
+            );
+          }
+
+          return (
+            <div
+              key={profile._id}
+              className={styles.extraContainer_profile}
+              onClick={() => openProfile(username)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  openProfile(username);
+                }
+              }}
+            >
+              <Image
+                src={getFileUrl(user.profilePicture)}
+                alt={`${name}'s profile`}
+                width={48}
+                height={48}
+                unoptimized
+                className={styles.profileAvatar}
+                style={{ objectFit: "cover" }}
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = getFileUrl("default.jpg");
+                }}
+              />
+
+              <div className={styles.profileInfo}>
+                <p>{name}</p>
+                <span>@{username}</span>
+              </div>
+
+              <span className={styles.profileArrow}>›</span>
+            </div>
+          );
+        })
+      ) : (
+        <div className={styles.emptyProfiles}>
+          <p>No verified members yet.</p>
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className={styles.homeContainer}>
@@ -149,8 +268,9 @@ export default function DashboardLayout({ children }) {
 
               <span className={styles.navLabel}>{item.label}</span>
 
-              {item.path === "/my_connections" && <RequestBadge />}
-              {item.path === "/dashboard/saved" && <SavedBadge />}
+              {item.path === "/my_connections" && renderRequestBadge()}
+
+              {item.path === "/dashboard/saved" && renderSavedBadge()}
             </button>
           ))}
         </div>
@@ -166,9 +286,31 @@ export default function DashboardLayout({ children }) {
       </aside>
 
       {/* Main Feed */}
-      <main className={styles.feedContainer}>{children}</main>
+      <main className={styles.feedContainer}>
+        {/* Mobile Top Profiles */}
+        <section className={styles.mobileTopProfiles}>
+          <div className={styles.mobileTopProfilesHeading}>
+            <div>
+              <h3>Top Profiles</h3>
+              <p>People you may know</p>
+            </div>
 
-      {/* Right Sidebar */}
+            <button
+              type="button"
+              onClick={() => navigateTo("/discover")}
+              className={styles.seeAllProfiles}
+            >
+              See all <span>→</span>
+            </button>
+          </div>
+
+          {renderProfileCards(true)}
+        </section>
+
+        {children}
+      </main>
+
+      {/* Desktop Right Sidebar */}
       <aside className={styles.extraContainer}>
         <div className={styles.profilePanel}>
           <div className={styles.panelHeading}>
@@ -180,54 +322,7 @@ export default function DashboardLayout({ children }) {
             <span className={styles.peopleIcon}>✦</span>
           </div>
 
-          <div className={styles.profileList}>
-            {profiles.length > 0 ? (
-              profiles.slice(0, 8).map((profile) => {
-                const name = profile.userid?.name || "User";
-                const username = profile.userid?.username;
-
-                return (
-                  <div
-                    key={profile._id}
-                    className={styles.extraContainer_profile}
-                    onClick={() => {
-                      if (username) {
-                        router.push(`/view_profile/${username}`);
-                      }
-                    }}
-                    role={username ? "button" : undefined}
-                    tabIndex={username ? 0 : undefined}
-                    onKeyDown={(event) => {
-                      if (
-                        username &&
-                        (event.key === "Enter" || event.key === " ")
-                      ) {
-                        router.push(`/view_profile/${username}`);
-                      }
-                    }}
-                  >
-                    <div className={styles.profileAvatar}>
-                      {name.charAt(0).toUpperCase()}
-                    </div>
-
-                    <div className={styles.profileInfo}>
-                      <p>{name}</p>
-
-                      <span>
-                        {username ? `@${username}` : "ProConnect member"}
-                      </span>
-                    </div>
-
-                    <span className={styles.profileArrow}>›</span>
-                  </div>
-                );
-              })
-            ) : (
-              <div className={styles.emptyProfiles}>
-                <p>No profiles available yet.</p>
-              </div>
-            )}
-          </div>
+          {renderProfileCards(false)}
 
           <div className={styles.panelFooter}>
             Connect with people and grow your network.
@@ -250,8 +345,9 @@ export default function DashboardLayout({ children }) {
             <span className={styles.mobileNavIconWrap}>
               <NavigationIcon>{item.icon}</NavigationIcon>
 
-              {item.path === "/my_connections" && <RequestBadge />}
-              {item.path === "/dashboard/saved" && <SavedBadge />}
+              {item.path === "/my_connections" && renderRequestBadge()}
+
+              {item.path === "/dashboard/saved" && renderSavedBadge()}
             </span>
 
             <span>{item.label}</span>

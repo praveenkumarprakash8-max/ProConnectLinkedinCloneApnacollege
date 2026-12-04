@@ -87,279 +87,92 @@
   font-size: 13px;
 }
 
-.allUserProfiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
+/* Search */
 
-.userCard {
+.searchContainer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
-  min-width: 0;
+  max-width: 600px;
+  min-height: 52px;
+  padding: 0 16px;
+  margin-bottom: 22px;
   box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 19px;
-  border: 1px solid #e6edf6;
-  border-radius: 15px;
+  border: 1px solid #dce5f0;
+  border-radius: 12px;
   background: #ffffff;
-  text-align: left;
-  cursor: pointer;
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.userCard:hover {
-  transform: translateY(-3px);
-  border-color: #bfdbfe;
-  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.09);
+.searchContainer:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09);
 }
 
-.userCard:focus-visible {
-  outline: 3px solid #93c5fd;
-  outline-offset: 3px;
-}
-
-.avatarWrapper {
-  flex-shrink: 0;
-  width: 64px;
-  height: 64px;
-  padding: 3px;
-  border-radius: 50%;
-  background: #eff6ff;
-}
-
-.userCardImage {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.userInfo {
-  flex: 1;
-  min-width: 0;
-}
-
-.userInfo h3 {
-  margin: 0 0 5px;
-  color: #172b4d;
-  font-size: 15px;
-  font-weight: 750;
-  overflow-wrap: anywhere;
-}
-
-.userInfo p {
-  margin: 0 0 9px;
-  color: #8190a5;
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-
-.viewProfile {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #2563eb;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.arrowIcon {
-  flex-shrink: 0;
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
-  background: #eff6ff;
-  color: #2563eb;
-  font-size: 16px;
-}
-
-.stateCard {
-  min-height: 220px;
+.searchIcon {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  border: 1px dashed #cbd5e1;
-  border-radius: 15px;
-  background: #ffffff;
-  text-align: center;
-  padding: 25px;
-}
-
-.stateCard p {
-  margin: 0;
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
   color: #8491a5;
-  font-size: 13px;
 }
 
-.stateCard h3 {
-  margin: 0;
-  font-size: 17px;
+.searchIcon svg {
+  width: 21px;
+  height: 21px;
 }
 
-.emptyIcon {
-  font-size: 34px;
-}
-
-.loader {
-  width: 30px;
-  height: 30px;
-  border: 3px solid #dbeafe;
-  border-top-color: #2563eb;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (max-width: 750px) {
-  .discoverPage {
-    padding: 22px 16px 35px;
-  }
-
-  .allUserProfiles {
-    grid-template-columns: 1fr;
-  }
-
-  .pageHeader {
-    padding: 23px;
-  }
-}
-
-@media (max-width: 480px) {
-  .pageHeader {
-    padding: 19px;
-    gap: 10px;
-  }
-
-  .pageHeader h1 {
-    font-size: 24px;
-  }
-
-  .pageHeader p {
-    font-size: 12px;
-  }
-
-  .userCount {
-    min-width: 65px;
-    height: 65px;
-  }
-
-  .userCount span {
-    font-size: 21px;
-  }
-
-  .userCard {
-    padding: 14px;
-    gap: 12px;
-  }
-
-  .avatarWrapper {
-    width: 54px;
-    height: 54px;
-  }
-}
-
-.discoverPage {
+.searchInput {
+  flex: 1;
   width: 100%;
-  max-width: 1050px;
-  margin: 0 auto;
-  padding: 30px 28px 50px;
-  box-sizing: border-box;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
   color: #172b4d;
-}
-
-.pageHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  padding: 30px;
-  border-radius: 18px;
-  background: linear-gradient(120deg, #eff6ff, #ffffff);
-  border: 1px solid #dce9fb;
-  margin-bottom: 30px;
-}
-
-.eyebrow {
-  color: #2563eb;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-}
-
-.pageHeader h1 {
-  margin: 10px 0 8px;
-  font-size: 30px;
-  font-weight: 750;
-  letter-spacing: -0.8px;
-}
-
-.pageHeader p {
-  margin: 0;
-  color: #64748b;
+  font-family: inherit;
   font-size: 14px;
-  line-height: 1.6;
 }
 
-.userCount {
-  min-width: 85px;
-  height: 85px;
-  border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid #dbeafe;
+.searchInput::placeholder {
+  color: #94a3b8;
+}
+
+.searchInput::-webkit-search-cancel-button {
+  display: none;
+}
+
+.clearSearch {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-}
-
-.userCount span {
-  font-size: 26px;
-  font-weight: 800;
-  color: #2563eb;
-}
-
-.userCount small {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: #f1f5f9;
   color: #64748b;
-  font-size: 11px;
+  font-size: 21px;
+  cursor: pointer;
 }
 
-.contentSection {
-  width: 100%;
+.clearSearch:hover {
+  background: #e2e8f0;
 }
 
-.sectionHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 18px;
-}
-
-.sectionHeader h2 {
-  margin: 0 0 5px;
-  font-size: 19px;
-  font-weight: 750;
-}
-
-.sectionHeader p {
-  margin: 0;
-  color: #8491a5;
+.resultCount {
+  margin: 0 0 14px;
+  color: #64748b;
   font-size: 13px;
 }
+
+/* User profiles */
 
 .allUserProfiles {
   display: grid;
@@ -454,6 +267,8 @@
   font-size: 16px;
 }
 
+/* Loading and empty states */
+
 .stateCard {
   min-height: 220px;
   display: flex;
@@ -472,6 +287,8 @@
   margin: 0;
   color: #8491a5;
   font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .stateCard h3 {
@@ -498,6 +315,8 @@
   }
 }
 
+/* Tablet */
+
 @media (max-width: 750px) {
   .discoverPage {
     padding: 22px 16px 35px;
@@ -510,7 +329,13 @@
   .pageHeader {
     padding: 23px;
   }
+
+  .searchContainer {
+    max-width: none;
+  }
 }
+
+/* Mobile */
 
 @media (max-width: 480px) {
   .pageHeader {
@@ -535,6 +360,17 @@
     font-size: 21px;
   }
 
+  .searchContainer {
+    min-height: 48px;
+    gap: 9px;
+    padding: 0 12px;
+    margin-bottom: 18px;
+  }
+
+  .searchInput {
+    font-size: 13px;
+  }
+
   .userCard {
     padding: 14px;
     gap: 12px;
@@ -543,5 +379,9 @@
   .avatarWrapper {
     width: 54px;
     height: 54px;
+  }
+
+  .userInfo h3 {
+    font-size: 14px;
   }
 }

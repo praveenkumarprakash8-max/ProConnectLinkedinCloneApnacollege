@@ -679,10 +679,18 @@ export const updateProfileData = async (req, res) => {
 
 export const getAllUserProfiles = async (req, res) => {
   try {
-    const profiles = await Profile.find().populate(
-      "userid",
-      "name username profilePicture coverPicture",
-    );
+    // Fetch only active users whose email is verified
+    const verifiedUsers = await User.find({
+      active: true,
+      isEmailVerified: true,
+    }).select("_id");
+
+    const verifiedUserIds = verifiedUsers.map((user) => user._id);
+
+    // Fetch profiles belonging only to verified users
+    const profiles = await Profile.find({
+      userid: { $in: verifiedUserIds },
+    }).populate("userid", "name username profilePicture");
 
     return res.status(200).json({ profiles });
   } catch (error) {

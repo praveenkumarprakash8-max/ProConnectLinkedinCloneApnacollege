@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import UserLayout from "../../layout/UserLayout";
 import DashboardLayout from "../../layout/DashboardLayout";
@@ -25,6 +25,8 @@ export default function DiscoverPage() {
   const dispatch = useDispatch();
   const router = useRouter();
 
+  const [searchQuery, setSearchQuery] = useState("");
+
   useEffect(() => {
     if (!authState.all_profiles_fetch) {
       dispatch(getAllUsers());
@@ -32,6 +34,41 @@ export default function DiscoverPage() {
   }, [authState.all_profiles_fetch, dispatch]);
 
   const users = (authState.all_users || []).filter((user) => user?.userid);
+
+  const filteredUsers = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    if (!query) {
+      return users;
+    }
+
+    const getName = (user) => (user.userid.name || "").trim().toLowerCase();
+
+    const getUsername = (user) =>
+      (user.userid.username || "").trim().toLowerCase();
+
+    const exactUsername = [];
+    const exactName = [];
+    const partialName = [];
+    const partialUsername = [];
+
+    users.forEach((user) => {
+      const name = getName(user);
+      const username = getUsername(user);
+
+      if (username === query) {
+        exactUsername.push(user);
+      } else if (name === query) {
+        exactName.push(user);
+      } else if (name.includes(query)) {
+        partialName.push(user);
+      } else if (username.includes(query)) {
+        partialUsername.push(user);
+      }
+    });
+
+    return [...exactUsername, ...exactName, ...partialName, ...partialUsername];
+  }, [users, searchQuery]);
 
   const openProfile = (username) => {
     if (username) {
@@ -67,55 +104,106 @@ export default function DiscoverPage() {
               </div>
             </div>
 
+            <div className={styles.searchContainer}>
+              <span className={styles.searchIcon} aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-4-4" />
+                </svg>
+              </span>
+
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search by name or username..."
+                aria-label="Search people by name or username"
+                className={styles.searchInput}
+              />
+
+              {searchQuery && (
+                <button
+                  type="button"
+                  className={styles.clearSearch}
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+
             {!authState.all_profiles_fetch ? (
               <div className={styles.stateCard}>
                 <div className={styles.loader}></div>
                 <p>Finding people for you...</p>
               </div>
-            ) : users.length === 0 ? (
+            ) : filteredUsers.length === 0 ? (
               <div className={styles.stateCard}>
                 <div className={styles.emptyIcon}>👥</div>
-                <h3>No users found</h3>
-                <p>There are no profiles available right now.</p>
+                <h3>
+                  {searchQuery.trim() ? "No users found" : "No users available"}
+                </h3>
+                <p>
+                  {searchQuery.trim()
+                    ? `We couldn't find anyone matching "${searchQuery.trim()}". Try another name or username.`
+                    : "There are no profiles available right now."}
+                </p>
               </div>
             ) : (
-              <div className={styles.allUserProfiles}>
-                {users.map((user) => {
-                  const profilePicture = user.userid.profilePicture;
-                  const imageSrc = getFileUrl(profilePicture);
+              <>
+                {searchQuery.trim() && (
+                  <p className={styles.resultCount}>
+                    {filteredUsers.length}{" "}
+                    {filteredUsers.length === 1 ? "person" : "people"} found
+                  </p>
+                )}
 
-                  return (
-                    <button
-                      type="button"
-                      key={user._id}
-                      onClick={() => openProfile(user.userid.username)}
-                      className={styles.userCard}
-                    >
-                      <div className={styles.avatarWrapper}>
-                        <Image
-                          className={styles.userCardImage}
-                          src={imageSrc}
-                          alt={`${user.userid.name || "User"} profile`}
-                          width={76}
-                          height={76}
-                          unoptimized
-                        />
-                      </div>
+                <div className={styles.allUserProfiles}>
+                  {filteredUsers.map((user) => {
+                    const profilePicture = user.userid.profilePicture;
+                    const imageSrc = getFileUrl(profilePicture);
 
-                      <div className={styles.userInfo}>
-                        <h3>{user.userid.name || "User"}</h3>
-                        <p>@{user.userid.username || "username"}</p>
-                        <span className={styles.viewProfile}>
-                          View profile
-                          <span aria-hidden="true">→</span>
-                        </span>
-                      </div>
+                    return (
+                      <button
+                        type="button"
+                        key={user._id}
+                        onClick={() => openProfile(user.userid.username)}
+                        className={styles.userCard}
+                      >
+                        <div className={styles.avatarWrapper}>
+                          <Image
+                            className={styles.userCardImage}
+                            src={imageSrc}
+                            alt={`${user.userid.name || "User"} profile`}
+                            width={76}
+                            height={76}
+                            unoptimized
+                          />
+                        </div>
 
-                      <div className={styles.arrowIcon}>↗</div>
-                    </button>
-                  );
-                })}
-              </div>
+                        <div className={styles.userInfo}>
+                          <h3>{user.userid.name || "User"}</h3>
+                          <p>@{user.userid.username || "username"}</p>
+                          <span className={styles.viewProfile}>
+                            View profile
+                            <span aria-hidden="true">→</span>
+                          </span>
+                        </div>
+
+                        <div className={styles.arrowIcon}>↗</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </section>
         </main>
