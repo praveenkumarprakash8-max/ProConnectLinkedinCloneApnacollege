@@ -22,52 +22,56 @@ export default function NavbarComponent() {
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.navBar}>
-        <h1
-          style={{ cursor: "pointer" }}
-          onClick={() => {
-            router.push("/");
+    <header className={styles.container}>
+      <nav className={styles.navBar}>
+        <div
+          className={styles.brand}
+          onClick={() => router.push("/")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") router.push("/");
           }}
         >
-          Pro Connect
-        </h1>
+          <div className={styles.logoIcon}>
+            <span>P</span>
+          </div>
+          <h1>Pro Connect</h1>
+        </div>
 
         <div className={styles.navBarOptionContainer}>
-          {authState.profileFetched && (
-            <div>
-              <div style={{ display: "flex", gap: "1.2rem" }}>
-                <p
-                  onClick={() => {
-                    router.push("/profile");
-                  }}
-                  style={{ fontWeight: "bold", cursor: "pointer" }}
-                >
-                  Profile
-                </p>
+          {authState.profileFetched ? (
+            <div className={styles.userOptions}>
+              <button
+                type="button"
+                className={styles.profileButton}
+                onClick={() => router.push("/profile")}
+              >
+                <span className={styles.profileIcon}>👤</span>
+                Profile
+              </button>
 
-                <p
-                  onClick={handleLogout}
-                  style={{ fontWeight: "bold", cursor: "pointer" }}
-                >
-                  Logout
-                </p>
-              </div>
+              <button
+                type="button"
+                className={styles.logoutButton}
+                onClick={handleLogout}
+              >
+                Logout
+                <span className={styles.logoutArrow}>↗</span>
+              </button>
             </div>
-          )}
-
-          {!authState.profileFetched && (
-            <div
-              onClick={() => {
-                router.push("/login");
-              }}
+          ) : (
+            <button
+              type="button"
+              onClick={() => router.push("/login")}
               className={styles.buttonJoin}
             >
-              <p>Be a part</p>
-            </div>
+              Be a part
+              <span>→</span>
+            </button>
           )}
         </div>
-      </div>
-    </div>
+      </nav>
+    </header>
   );
 }
