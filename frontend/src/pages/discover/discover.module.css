@@ -64,8 +64,151 @@
   font-size: 11px;
 }
 
+/* Top Profiles - Mobile */
+
+.topProfilesSection {
+  display: none;
+}
+
+.topProfilesHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.topProfilesHeader h2 {
+  margin: 0 0 5px;
+  font-size: 19px;
+  font-weight: 750;
+  color: #172b4d;
+}
+
+.topProfilesHeader p {
+  margin: 0;
+  color: #8491a5;
+  font-size: 13px;
+}
+
+.seeAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.seeAll:hover {
+  color: #1d4ed8;
+}
+
+.topProfilesList {
+  display: flex;
+  gap: 13px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 12px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.topProfilesList::-webkit-scrollbar {
+  display: none;
+}
+
+.topProfileCard {
+  flex: 0 0 155px;
+  min-width: 155px;
+  min-height: 185px;
+  padding: 16px 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border: 1px solid #e6edf6;
+  border-radius: 15px;
+  background: #ffffff;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.topProfileCard:hover {
+  transform: translateY(-3px);
+  border-color: #bfdbfe;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.09);
+}
+
+.topProfileCard:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.topProfileImage {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #eff6ff;
+  margin-bottom: 10px;
+}
+
+.topProfileCard h3 {
+  width: 100%;
+  margin: 0 0 5px;
+  color: #172b4d;
+  font-size: 13px;
+  font-weight: 750;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topProfileCard p {
+  width: 100%;
+  margin: 0 0 11px;
+  color: #8491a5;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topProfileView {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.topProfilesLoading {
+  padding: 20px;
+  border: 1px solid #e6edf6;
+  border-radius: 13px;
+  color: #8491a5;
+  background: #ffffff;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* People section */
+
 .contentSection {
   width: 100%;
+  scroll-margin-top: 20px;
 }
 
 .sectionHeader {
@@ -338,9 +481,14 @@
 /* Mobile */
 
 @media (max-width: 480px) {
+  .discoverPage {
+    padding: 18px 14px 35px;
+  }
+
   .pageHeader {
     padding: 19px;
     gap: 10px;
+    margin-bottom: 23px;
   }
 
   .pageHeader h1 {
@@ -358,6 +506,27 @@
 
   .userCount span {
     font-size: 21px;
+  }
+
+  .topProfilesSection {
+    display: block;
+    width: 100%;
+    margin-bottom: 26px;
+  }
+
+  .topProfilesHeader h2 {
+    font-size: 18px;
+  }
+
+  .topProfilesHeader p {
+    font-size: 12px;
+  }
+
+  .topProfileCard {
+    flex-basis: 145px;
+    min-width: 145px;
+    min-height: 180px;
+    padding: 15px 10px;
   }
 
   .searchContainer {

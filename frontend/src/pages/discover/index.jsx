@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import UserLayout from "../../layout/UserLayout";
 import DashboardLayout from "../../layout/DashboardLayout";
@@ -33,19 +33,18 @@ export default function DiscoverPage() {
     }
   }, [authState.all_profiles_fetch, dispatch]);
 
-  const users = (authState.all_users || []).filter((user) => user?.userid);
+  const users = (authState.all_users || []).filter(
+    (user) => user?.userid?.name && user?.userid?.username,
+  );
 
-  const filteredUsers = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+  const topProfiles = users.slice(0, 8);
 
+  const query = searchQuery.trim().toLowerCase();
+
+  const filteredUsers = (() => {
     if (!query) {
       return users;
     }
-
-    const getName = (user) => (user.userid.name || "").trim().toLowerCase();
-
-    const getUsername = (user) =>
-      (user.userid.username || "").trim().toLowerCase();
 
     const exactUsername = [];
     const exactName = [];
@@ -53,8 +52,8 @@ export default function DiscoverPage() {
     const partialUsername = [];
 
     users.forEach((user) => {
-      const name = getName(user);
-      const username = getUsername(user);
+      const name = (user.userid.name || "").trim().toLowerCase();
+      const username = (user.userid.username || "").trim().toLowerCase();
 
       if (username === query) {
         exactUsername.push(user);
@@ -68,7 +67,7 @@ export default function DiscoverPage() {
     });
 
     return [...exactUsername, ...exactName, ...partialName, ...partialUsername];
-  }, [users, searchQuery]);
+  })();
 
   const openProfile = (username) => {
     if (username) {
@@ -96,7 +95,61 @@ export default function DiscoverPage() {
             </div>
           </section>
 
-          <section className={styles.contentSection}>
+          {/* Top Profiles - Mobile */}
+          <section className={styles.topProfilesSection}>
+            <div className={styles.topProfilesHeader}>
+              <div>
+                <h2>Top Profiles</h2>
+                <p>People you may know</p>
+              </div>
+
+              <a href="#all-people-section" className={styles.seeAll}>
+                See all
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            {!authState.all_profiles_fetch ? (
+              <div className={styles.topProfilesLoading}>
+                Finding profiles...
+              </div>
+            ) : topProfiles.length > 0 ? (
+              <div className={styles.topProfilesList}>
+                {topProfiles.map((user) => (
+                  <button
+                    type="button"
+                    key={user._id}
+                    className={styles.topProfileCard}
+                    onClick={() => openProfile(user.userid.username)}
+                  >
+                    <Image
+                      src={getFileUrl(user.userid.profilePicture)}
+                      alt={`${user.userid.name} profile`}
+                      width={58}
+                      height={58}
+                      className={styles.topProfileImage}
+                      unoptimized
+                    />
+
+                    <h3>{user.userid.name}</h3>
+                    <p>@{user.userid.username}</p>
+
+                    <span className={styles.topProfileView}>
+                      View Profile
+                      <span aria-hidden="true">→</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className={styles.topProfilesLoading}>
+                No profiles available.
+              </div>
+            )}
+          </section>
+
+          {/* All People */}
+          <section className={styles.contentSection} id="all-people-section">
             <div className={styles.sectionHeader}>
               <div>
                 <h2>People you may know</h2>
@@ -104,6 +157,7 @@ export default function DiscoverPage() {
               </div>
             </div>
 
+            {/* Search */}
             <div className={styles.searchContainer}>
               <span className={styles.searchIcon} aria-hidden="true">
                 <svg
@@ -140,6 +194,7 @@ export default function DiscoverPage() {
               )}
             </div>
 
+            {/* Loading and Empty States */}
             {!authState.all_profiles_fetch ? (
               <div className={styles.stateCard}>
                 <div className={styles.loader}></div>
@@ -148,9 +203,11 @@ export default function DiscoverPage() {
             ) : filteredUsers.length === 0 ? (
               <div className={styles.stateCard}>
                 <div className={styles.emptyIcon}>👥</div>
+
                 <h3>
                   {searchQuery.trim() ? "No users found" : "No users available"}
                 </h3>
+
                 <p>
                   {searchQuery.trim()
                     ? `We couldn't find anyone matching "${searchQuery.trim()}". Try another name or username.`
@@ -192,6 +249,7 @@ export default function DiscoverPage() {
                         <div className={styles.userInfo}>
                           <h3>{user.userid.name || "User"}</h3>
                           <p>@{user.userid.username || "username"}</p>
+
                           <span className={styles.viewProfile}>
                             View profile
                             <span aria-hidden="true">→</span>

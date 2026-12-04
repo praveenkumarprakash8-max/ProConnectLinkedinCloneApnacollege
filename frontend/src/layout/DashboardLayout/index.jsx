@@ -125,7 +125,6 @@ export default function DashboardLayout({ children }) {
     }
   };
 
-  // Render connection request badge.
   const renderRequestBadge = () => {
     if (pendingRequestsCount === 0) return null;
 
@@ -139,7 +138,6 @@ export default function DashboardLayout({ children }) {
     );
   };
 
-  // Render saved posts badge.
   const renderSavedBadge = () => {
     if (savedPostsCount === 0) return null;
 
@@ -153,46 +151,14 @@ export default function DashboardLayout({ children }) {
     );
   };
 
-  // Render profile cards for desktop and mobile.
-  const renderProfileCards = (mobile = false) => (
-    <div className={mobile ? styles.mobileProfileList : styles.profileList}>
+  // Desktop Top Profiles
+  const renderProfileCards = () => (
+    <div className={styles.profileList}>
       {profiles.length > 0 ? (
         profiles.slice(0, 8).map((profile) => {
           const user = profile.userid;
           const name = user.name;
           const username = user.username;
-
-          if (mobile) {
-            return (
-              <button
-                type="button"
-                key={profile._id}
-                className={styles.mobileProfileCard}
-                onClick={() => openProfile(username)}
-              >
-                <Image
-                  src={getFileUrl(user.profilePicture)}
-                  alt={`${name}'s profile`}
-                  width={58}
-                  height={58}
-                  unoptimized
-                  className={styles.mobileProfileAvatar}
-                  onError={(event) => {
-                    event.currentTarget.onerror = null;
-                    event.currentTarget.src = getFileUrl("default.jpg");
-                  }}
-                />
-
-                <span className={styles.mobileProfileName}>{name}</span>
-
-                <span className={styles.mobileProfileUsername}>
-                  @{username}
-                </span>
-
-                <span className={styles.mobileViewProfile}>View Profile</span>
-              </button>
-            );
-          }
 
           return (
             <div
@@ -286,31 +252,9 @@ export default function DashboardLayout({ children }) {
       </aside>
 
       {/* Main Feed */}
-      <main className={styles.feedContainer}>
-        {/* Mobile Top Profiles */}
-        <section className={styles.mobileTopProfiles}>
-          <div className={styles.mobileTopProfilesHeading}>
-            <div>
-              <h3>Top Profiles</h3>
-              <p>People you may know</p>
-            </div>
+      <main className={styles.feedContainer}>{children}</main>
 
-            <button
-              type="button"
-              onClick={() => navigateTo("/discover")}
-              className={styles.seeAllProfiles}
-            >
-              See all <span>→</span>
-            </button>
-          </div>
-
-          {renderProfileCards(true)}
-        </section>
-
-        {children}
-      </main>
-
-      {/* Desktop Right Sidebar */}
+      {/* Desktop Right Sidebar - Top Profiles */}
       <aside className={styles.extraContainer}>
         <div className={styles.profilePanel}>
           <div className={styles.panelHeading}>
@@ -322,7 +266,7 @@ export default function DashboardLayout({ children }) {
             <span className={styles.peopleIcon}>✦</span>
           </div>
 
-          {renderProfileCards(false)}
+          {renderProfileCards()}
 
           <div className={styles.panelFooter}>
             Connect with people and grow your network.

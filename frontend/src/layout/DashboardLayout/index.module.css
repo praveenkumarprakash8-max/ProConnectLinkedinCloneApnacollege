@@ -159,7 +159,7 @@
   width: 100%;
 }
 
-/* Desktop Right Sidebar */
+/* Desktop Right Sidebar - Top Profiles */
 
 .extraContainer {
   min-width: 0;
@@ -289,16 +289,42 @@
   line-height: 1.6;
 }
 
-/* Mobile Top Profiles - Hidden on Desktop */
+/* Navigation Badges */
 
-.mobileTopProfiles {
-  display: none;
+.navLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.requestCountBadge {
+  min-width: 21px;
+  height: 21px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border-radius: 50px;
+  background: #e53935;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(229, 57, 53, 0.2);
 }
 
 /* Mobile Navbar */
 
 .mobileNavbar {
   display: none;
+}
+
+.mobileNavIconWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Tablet */
@@ -336,137 +362,6 @@
   .feedContainer {
     width: 100%;
     padding: 0;
-  }
-
-  /* Mobile Top Profiles */
-
-  .mobileTopProfiles {
-    display: block;
-    width: 100%;
-    margin-bottom: 18px;
-    padding: 15px 12px 13px;
-    overflow: hidden;
-    border: 1px solid #e7edf5;
-    border-radius: 15px;
-    background: #ffffff;
-    box-sizing: border-box;
-  }
-
-  .mobileTopProfilesHeading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 13px;
-  }
-
-  .mobileTopProfilesHeading h3 {
-    margin: 0;
-    color: #172b4d;
-    font-size: 16px;
-    font-weight: 750;
-  }
-
-  .mobileTopProfilesHeading p {
-    margin: 4px 0 0;
-    color: #94a0b0;
-    font-size: 11px;
-  }
-
-  .seeAllProfiles {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    flex-shrink: 0;
-    padding: 6px 0 6px 8px;
-    border: none;
-    background: transparent;
-    color: #1769e0;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .seeAllProfiles span {
-    font-size: 17px;
-  }
-
-  .mobileProfileList {
-    display: flex;
-    gap: 11px;
-    width: 100%;
-    padding: 2px 1px 9px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: thin;
-    scrollbar-color: #cbd8eb transparent;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .mobileProfileCard {
-    display: flex;
-    flex: 0 0 132px;
-    flex-direction: column;
-    align-items: center;
-    min-width: 0;
-    padding: 13px 8px 11px;
-    border: 1px solid #e7edf5;
-    border-radius: 13px;
-    background: #fbfdff;
-    font-family: inherit;
-    text-align: center;
-    cursor: pointer;
-    transition:
-      border-color 0.2s ease,
-      background 0.2s ease;
-  }
-
-  .mobileProfileCard:active {
-    border-color: #1769e0;
-    background: #f1f6ff;
-  }
-
-  .mobileProfileAvatar {
-    width: 58px;
-    height: 58px;
-    flex-shrink: 0;
-    border: 2px solid #e8f0ff;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
-  .mobileProfileName {
-    width: 100%;
-    overflow: hidden;
-    margin-top: 9px;
-    color: #253858;
-    font-size: 12px;
-    font-weight: 750;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .mobileProfileUsername {
-    width: 100%;
-    overflow: hidden;
-    margin-top: 4px;
-    color: #98a4b5;
-    font-size: 10px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .mobileViewProfile {
-    width: 100%;
-    margin-top: 11px;
-    padding: 7px 3px;
-    border: 1px solid #1769e0;
-    border-radius: 8px;
-    color: #1769e0;
-    font-size: 10px;
-    font-weight: 700;
-    box-sizing: border-box;
   }
 
   /* Bottom Navigation */
@@ -516,6 +411,16 @@
     background: #f0f5ff;
     font-weight: 750;
   }
+
+  .mobileNavIconWrap .requestCountBadge {
+    position: absolute;
+    top: -7px;
+    right: -13px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    font-size: 9px;
+  }
 }
 
 @media (max-width: 380px) {
@@ -526,50 +431,4 @@
   .singleNavItemHolder_mobileView {
     font-size: 9px;
   }
-
-  .mobileProfileCard {
-    flex-basis: 122px;
-  }
-}
-
-/* Navigation Badge */
-
-.navLabel {
-  flex: 1;
-  min-width: 0;
-}
-
-.requestCountBadge {
-  min-width: 21px;
-  height: 21px;
-  padding: 0 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  border-radius: 50px;
-  background: #e53935;
-  color: #ffffff;
-  font-size: 10px;
-  font-weight: 800;
-  line-height: 1;
-  box-shadow: 0 2px 6px rgba(229, 57, 53, 0.2);
-}
-
-.mobileNavIconWrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.mobileNavIconWrap .requestCountBadge {
-  position: absolute;
-  top: -7px;
-  right: -13px;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
-  font-size: 9px;
 }
