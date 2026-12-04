@@ -96,14 +96,25 @@
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
   color: #2563eb;
+  font-family: inherit;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .seeAll:hover {
   color: #1d4ed8;
+}
+
+.seeAll:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 4px;
+  border-radius: 3px;
 }
 
 .topProfilesList {

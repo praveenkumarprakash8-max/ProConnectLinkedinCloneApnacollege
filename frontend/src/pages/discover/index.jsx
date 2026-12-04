@@ -75,6 +75,18 @@ export default function DiscoverPage() {
     }
   };
 
+  // See all button: smoothly scroll to the complete people list
+  const handleSeeAll = () => {
+    const section = document.getElementById("all-people-section");
+
+    if (section) {
+      section.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  };
+
   return (
     <UserLayout>
       <DashboardLayout>
@@ -103,10 +115,14 @@ export default function DiscoverPage() {
                 <p>People you may know</p>
               </div>
 
-              <a href="#all-people-section" className={styles.seeAll}>
+              <button
+                type="button"
+                className={styles.seeAll}
+                onClick={handleSeeAll}
+              >
                 See all
                 <span aria-hidden="true">→</span>
-              </a>
+              </button>
             </div>
 
             {!authState.all_profiles_fetch ? (
